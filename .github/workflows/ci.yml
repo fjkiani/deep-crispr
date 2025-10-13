@@ -112,12 +112,12 @@ jobs:
       - name: Install CLI
         run: |
           cd lbx_mcp_universe_cli
-          uv pip install -e .
+          uv pip install --system -e .
           cd ..
 
       - name: Install template package
         run: |
-          uv pip install -e .
+          uv pip install --system -e .
 
       - name: Validate domain structure
         if: ${{ !inputs.skip_validation }}
