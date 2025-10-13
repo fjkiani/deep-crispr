@@ -128,9 +128,9 @@ jobs:
           echo "Validating domain: $DOMAIN"
           if [ -n "$VARIATION" ]; then
             echo "Validating variation: $VARIATION"
-            uv run lbx-cli validate --domain "$DOMAIN" --variation "$VARIATION"
+            uv run alignerr_mcp validate --domain "$DOMAIN" --variation "$VARIATION"
           else
-            uv run lbx-cli validate --domain "$DOMAIN"
+            uv run alignerr_mcp validate --domain "$DOMAIN"
           fi
 
       - name: Check completeness
@@ -138,7 +138,7 @@ jobs:
         run: |
           DOMAIN="${{ needs.detect-changes.outputs.domain }}"
           echo "Checking completeness for domain: $DOMAIN"
-          uv run lbx-cli validate-completeness --domain "$DOMAIN"
+          uv run alignerr_mcp validate-completeness --domain "$DOMAIN"
 
   # Handle evaluation results and post to PR
   handle-results:
