@@ -1,0 +1,4 @@
+[submodule "lbx_mcp_universe_cli"]
+	path = lbx_mcp_universe_cli
+	url = https://github.com/YOUR_ORG/lbx_mcp_universe_cli.git
+
