@@ -1324,11 +1324,53 @@ wheels = [
 ]
 
 [[package]]
+name = "lb-code-tools"
+version = "0.1.0"
+source = { path = "lbx_mcp_universe_cli/lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl" }
+dependencies = [
+    { name = "httpx" },
+    { name = "litellm" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+    { name = "requests" },
+    { name = "tenacity" },
+    { name = "tqdm" },
+]
+wheels = [
+    { filename = "lb_code_tools-0.1.0-py3-none-any.whl", hash = "sha256:f3352c10d90e0171a1dc14dacaaad07a5269fde2e0aa9b1e0f04219b0127564d" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "black", marker = "extra == 'dev'", specifier = ">=23.0.0" },
+    { name = "build", marker = "extra == 'dev'", specifier = ">=1.0.0" },
+    { name = "httpx", specifier = ">=0.24.0" },
+    { name = "isort", marker = "extra == 'dev'", specifier = ">=5.13.0" },
+    { name = "litellm", specifier = ">=1.77.1" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.0.0" },
+    { name = "pathlib2", marker = "python_full_version < '3.4'", specifier = ">=2.3.0" },
+    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.0.0" },
+    { name = "pydantic", specifier = ">=2.11.9" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0.0" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0.0" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
+    { name = "requests", specifier = ">=2.25.0" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.1.0" },
+    { name = "tenacity", specifier = ">=8.0.0" },
+    { name = "tqdm", specifier = ">=4.64.0" },
+    { name = "twine", marker = "extra == 'dev'", specifier = ">=4.0.0" },
+    { name = "types-requests", marker = "extra == 'dev'", specifier = ">=2.31.0" },
+    { name = "types-tqdm", marker = "extra == 'dev'", specifier = ">=4.64.0" },
+]
+provides-extras = ["dev"]
+
+[[package]]
 name = "lbx-mcp-universe-template"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "alignerr-cli" },
+    { name = "lb-code-tools" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
@@ -1344,6 +1386,7 @@ dev = [
 requires-dist = [
     { name = "alignerr-cli", editable = "lbx_mcp_universe_cli" },
     { name = "black", marker = "extra == 'dev'", specifier = ">=23.0.0" },
+    { name = "lb-code-tools", path = "lbx_mcp_universe_cli/lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl" },
     { name = "pydantic", specifier = ">=2.10.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.21.0" },
