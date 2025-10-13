@@ -10,6 +10,8 @@ authors = [
 dependencies = [
     # Alignerr CLI (installed from git submodule)
     "alignerr-cli",
+    # Code tools for MCP universe
+    "lb-code-tools",
     # Template dependencies
     "pydantic>=2.10.0",
     "pyyaml>=6.0.0",
@@ -28,6 +30,7 @@ dev = [
 # Tell UV to install CLI from submodule path
 [tool.uv.sources]
 alignerr-cli = { path = "lbx_mcp_universe_cli", editable = true }
+lb-code-tools = { path = "./lbx_mcp_universe_cli/lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl" }
 
 [build-system]
 requires = ["hatchling"]
