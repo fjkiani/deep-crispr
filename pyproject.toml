@@ -8,9 +8,26 @@ authors = [
     { name = "LBX MCP Team" }
 ]
 dependencies = [
-    "pydantic>=2.0.0",
-    "pydantic-settings>=2.0.0",
+    # Alignerr CLI (installed from git submodule)
+    "alignerr-cli",
+    # Template dependencies
+    "pydantic>=2.10.0",
+    "pyyaml>=6.0.0",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "black>=23.0.0",
+]
+
+# UV configuration for local development
+[tool.uv]
+
+# Tell UV to install CLI from submodule path
+[tool.uv.sources]
+alignerr-cli = { path = "lbx_mcp_universe_cli", editable = true }
 
 [build-system]
 requires = ["hatchling"]
@@ -19,3 +36,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["domains"]
 
+[tool.black]
+line-length = 100
+target-version = ['py312']

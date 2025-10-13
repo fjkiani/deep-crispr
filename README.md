@@ -2,6 +2,17 @@
 
 This is the template repository for creating new domain-specific benchmarks in the LBX MCP Universe framework.
 
+## 🏆 Reference Implementation Included
+
+This template includes a **complete, production-ready example domain**: **`web_search`**
+
+✅ **55 high-quality tasks**  
+✅ **LLM-as-a-judge evaluation**  
+✅ **Complete documentation**  
+✅ **Best practices demonstrated**  
+
+Use this as your guide when creating new domains!
+
 ## Architecture
 
 The LBX MCP Universe uses a hub-and-spoke architecture:
@@ -37,47 +48,48 @@ lbx_mcp_universe_mothership (aggregator)
 
 ## Getting Started
 
-### 1. Clone this template
+### 1. Clone this template with submodules
 
 ```bash
 git clone --recurse-submodules git@github.com:YOUR_ORG/lbx_mcp_universe_template.git
 cd lbx_mcp_universe_template
 ```
 
-### 2. Install dependencies
+### 2. Install everything with one command
 
 ```bash
-# Install CLI from submodule
-cd lbx_mcp_universe_cli
-uv pip install -e .
-cd ..
-
-# Install template package
-uv pip install -e .
+# UV automatically installs CLI from submodule + all dependencies
+uv sync
 ```
 
-### 3. Verify installation
+This single command:
+- ✅ Creates virtual environment
+- ✅ Installs Alignerr CLI from submodule (editable mode)
+- ✅ Installs all CLI dependencies (embedded mcpuniverse, LLM providers, etc.)
+- ✅ Installs template dependencies
+- ✅ Makes `alignerr` command available
+
+### 3. Activate environment and verify
 
 ```bash
-lbx-cli --version
+source .venv/bin/activate
+alignerr --help
+alignerr env status
 ```
 
-### 4. Create a new domain repository
+### 4. Explore the reference example
 
 ```bash
-# Create new domain repo structure
-lbx-cli clone-template \
-  --repo-name lbx-mcp-domain-{your-domain} \
-  --remote-url git@github.com:YOUR_ORG/lbx-mcp-domain-{your-domain}.git
-
-cd ../lbx-mcp-domain-{your-domain}
+# Check the web_search reference domain
+alignerr info --domain web_search
+alignerr validate --domain web_search
 ```
 
-### 5. Create your domain
+### 5. Create your own domain
 
 ```bash
 # Create domain structure
-lbx-cli create-domain --domain-name {your-domain}
+alignerr create-domain --name {your-domain}
 
 # This creates:
 # domains/{your-domain}/
@@ -98,11 +110,17 @@ Edit the generated files to implement your domain logic.
 ### 7. Test locally
 
 ```bash
-# Validate domain structure
-lbx-cli validate --domain {your-domain}
+# Setup environment
+alignerr env setup --category llm
 
-# Check completeness
-lbx-cli validate-completeness --domain {your-domain}
+# Install required servers
+alignerr servers install google_search
+
+# Validate domain
+alignerr validate --domain {your-domain}
+
+# Pass@k validation
+alignerr validate --domain {your-domain} --runs 3
 ```
 
 ### 8. Create a Pull Request
