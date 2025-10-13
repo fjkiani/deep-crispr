@@ -1,12 +1,12 @@
 """
-Evaluation functions for Yahoo finance tasks
+Evaluation functions for web search tasks
 """
 # pylint: disable=broad-exception-caught,unused-argument
 from typing import Any
 from openai import OpenAI
 from dotenv import load_dotenv
-from mcpuniverse.evaluator.functions import compare_func
-from mcpuniverse.common.context import Context
+from lbx_cli.mcpuniverse.evaluator.functions import compare_func
+from lbx_cli.mcpuniverse.common.context import Context
 
 load_dotenv()
 
