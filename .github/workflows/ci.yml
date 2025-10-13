@@ -93,6 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SERP_API_KEY: ${{ secrets.SERP_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
