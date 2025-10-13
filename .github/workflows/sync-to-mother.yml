@@ -140,6 +140,17 @@ jobs:
           
           echo "✅ Synced supporting tools"
 
+      - name: Reinitialize submodules in mothership
+        run: |
+          cd mothership
+          
+          # Reinitialize submodules to fix git references
+          echo "🔄 Reinitializing submodules in mothership..."
+          git submodule init
+          git submodule sync
+          
+          echo "✅ Submodules reinitialized"
+
       - name: Commit and push to mothership
         if: inputs.dry_run != true && inputs.dry_run != 'true'
         run: |
