@@ -91,6 +91,8 @@ jobs:
     needs: detect-changes
     if: ${{ needs.detect-changes.outputs.domain != '' }}
     runs-on: ubuntu-latest
+    env:
+      SERP_API_KEY: ${{ secrets.SERP_API_KEY }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
