@@ -108,6 +108,21 @@ jobs:
           rm -rf mothership/lbx_mcp_universe_cli
           cp -r lbx_mcp_universe_cli mothership/
           
+          # Remove submodule git reference to avoid "not a git repository" errors
+          # The mothership will manage this as its own submodule
+          if [ -f "mothership/lbx_mcp_universe_cli/.git" ]; then
+            rm mothership/lbx_mcp_universe_cli/.git
+          fi
+          
+          # Sync lbx_mcp_universe_mcp_servers_mothership (git submodule)
+          rm -rf mothership/lbx_mcp_universe_mcp_servers_mothership
+          cp -r lbx_mcp_universe_mcp_servers_mothership mothership/
+          
+          # Remove submodule git reference
+          if [ -f "mothership/lbx_mcp_universe_mcp_servers_mothership/.git" ]; then
+            rm mothership/lbx_mcp_universe_mcp_servers_mothership/.git
+          fi
+          
           # Sync .gitmodules file
           cp .gitmodules mothership/
           
@@ -124,6 +139,17 @@ jobs:
           cp pyproject.toml mothership/
           
           echo "✅ Synced supporting tools"
+
+      - name: Reinitialize submodules in mothership
+        run: |
+          cd mothership
+          
+          # Reinitialize submodules to fix git references
+          echo "🔄 Reinitializing submodules in mothership..."
+          git submodule init
+          git submodule sync
+          
+          echo "✅ Submodules reinitialized"
 
       - name: Commit and push to mothership
         if: inputs.dry_run != true && inputs.dry_run != 'true'
