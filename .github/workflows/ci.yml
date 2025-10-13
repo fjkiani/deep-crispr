@@ -109,13 +109,20 @@ jobs:
         with:
           version: "latest"
 
-      - name: Install code_tools dependency
+      - name: Verify submodule and install code_tools dependency
         run: |
+          echo "=== Checking submodule commit ==="
           cd lbx_mcp_universe_cli
-          echo "Installing lb_code_tools from wheel..."
+          git log --oneline -1
+          echo ""
+          echo "=== Verifying wheel file exists ==="
+          ls -lh lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl
+          echo ""
+          echo "=== Installing lb_code_tools from wheel ==="
           uv pip install --system lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl
-          echo "Verifying installation..."
-          python3 -c "import code_tools; print(f'code_tools installed successfully: {code_tools.__file__}')"
+          echo ""
+          echo "=== Verifying installation ==="
+          python3 -c "import code_tools; print(f'✓ code_tools installed successfully from: {code_tools.__file__}')"
           cd ..
 
       - name: Install CLI
