@@ -112,6 +112,7 @@ jobs:
       - name: Install CLI
         run: |
           cd lbx_mcp_universe_cli
+          uv pip install --system lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl
           uv pip install --system -e .
           cd ..
 
