@@ -2,6 +2,22 @@
 
 This is the template repository for creating new domain-specific benchmarks in the LBX MCP Universe framework.
 
+## 🚀 Quick Start
+
+```bash
+# Clone with submodules
+git clone --recurse-submodules <repo-url>
+cd lbx_mcp_universe_template
+
+# Install dependencies
+uv sync
+
+# Run CLI commands (no activation needed!)
+uv run alignerr_mcp list
+uv run alignerr_mcp info --domain web_search
+uv run alignerr_mcp validate --domain web_search
+```
+
 ## 🏆 Reference Implementation Included
 
 This template includes a **complete, production-ready example domain**: **`web_search`**
@@ -63,33 +79,71 @@ uv sync
 ```
 
 This single command:
-- ✅ Creates virtual environment
+- ✅ Creates virtual environment (`.venv/`)
 - ✅ Installs Alignerr CLI from submodule (editable mode)
 - ✅ Installs all CLI dependencies (embedded mcpuniverse, LLM providers, etc.)
 - ✅ Installs template dependencies
-- ✅ Makes `alignerr` command available
+- ✅ Makes `alignerr_mcp` and `alignerr` commands available
 
-### 3. Activate environment and verify
+### 3. Use the CLI
+
+You have **three options** to run CLI commands:
+
+#### Option A: Use `uv run` (Recommended - No Activation Needed)
 
 ```bash
-source .venv/bin/activate
-alignerr --help
-alignerr env status
+# UV automatically uses the correct environment
+uv run alignerr_mcp --help
+uv run alignerr_mcp list
+uv run alignerr_mcp env status
 ```
+
+#### Option B: Activate Virtual Environment
+
+```bash
+# Activate the environment
+source .venv/bin/activate
+
+# Now commands work directly
+alignerr_mcp --help
+alignerr_mcp list
+alignerr_mcp env status
+
+# Deactivate when done
+deactivate
+```
+
+#### Option C: Use Helper Script
+
+```bash
+# Use the convenience script
+./run_cli.sh --help
+./run_cli.sh list
+./run_cli.sh env status
+```
+
+> **Note**: If `alignerr_mcp` or `alignerr` commands aren't found, ensure you're either:
+> - Using `uv run` prefix, OR
+> - Have activated the `.venv` virtual environment, OR
+> - Are using the `./run_cli.sh` helper script
 
 ### 4. Explore the reference example
 
 ```bash
 # Check the web_search reference domain
-alignerr info --domain web_search
-alignerr validate --domain web_search
+uv run alignerr_mcp info --domain web_search
+uv run alignerr_mcp validate --domain web_search
+
+# Or with activated environment:
+# source .venv/bin/activate
+# alignerr_mcp info --domain web_search
 ```
 
 ### 5. Create your own domain
 
 ```bash
 # Create domain structure
-alignerr create-domain --name {your-domain}
+uv run alignerr_mcp create-domain --name {your-domain}
 
 # This creates:
 # domains/{your-domain}/
@@ -111,16 +165,19 @@ Edit the generated files to implement your domain logic.
 
 ```bash
 # Setup environment
-alignerr env setup --category llm
+uv run alignerr_mcp env setup --category llm
 
 # Install required servers
-alignerr servers install google_search
+uv run alignerr_mcp servers install google_search
 
 # Validate domain
-alignerr validate --domain {your-domain}
+uv run alignerr_mcp validate --domain {your-domain}
 
 # Pass@k validation
-alignerr validate --domain {your-domain} --runs 3
+uv run alignerr_mcp validate --domain {your-domain} --runs 3
+
+# Parallel execution with specific model
+uv run alignerr_mcp validate --domain {your-domain} --model claude-3-5-sonnet-20241022 --parallel 8
 ```
 
 ### 8. Create a Pull Request
@@ -208,6 +265,77 @@ git submodule status
 3. **Keep submodules updated** regularly
 4. **Never commit secrets** to git
 5. **Follow conventional commits**: `feat:`, `fix:`, `docs:`
+
+## Troubleshooting
+
+### CLI Commands Not Found
+
+**Problem**: Running `alignerr_mcp` or `alignerr` shows "command not found"
+
+**Solutions**:
+
+1. **Use `uv run` (easiest)**:
+   ```bash
+   uv run alignerr_mcp --help
+   ```
+
+2. **Activate the virtual environment**:
+   ```bash
+   source .venv/bin/activate
+   alignerr_mcp --help
+   ```
+
+3. **Check your Python environment**:
+   ```bash
+   which python  # Should point to .venv/bin/python
+   uv pip list | grep alignerr  # Should show alignerr-cli
+   ```
+
+4. **Reinstall if needed**:
+   ```bash
+   uv sync --reinstall
+   ```
+
+### Submodule Issues
+
+**Problem**: CLI submodule is empty or missing
+
+**Solution**:
+```bash
+# Initialize and update submodules
+git submodule update --init --recursive
+
+# Then reinstall
+uv sync
+```
+
+### Virtual Environment Conflicts
+
+**Problem**: Using Anaconda or another Python that conflicts with `.venv`
+
+**Solution**: Always use `uv run` to ensure the correct environment:
+```bash
+uv run alignerr_mcp validate --domain web_search
+```
+
+Or explicitly activate the project's virtual environment:
+```bash
+source .venv/bin/activate
+```
+
+### Missing Dependencies
+
+**Problem**: Import errors or missing packages
+
+**Solution**:
+```bash
+# Full sync with all dependencies
+uv sync --all-extras
+
+# Or reinstall everything
+rm -rf .venv
+uv sync
+```
 
 ## Support
 
