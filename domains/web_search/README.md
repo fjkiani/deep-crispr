@@ -316,3 +316,7 @@ For questions about this reference implementation:
 
 Use it as a reference when creating your own domains.
 
+---
+
+*Last updated: 2025-10-13*
+
