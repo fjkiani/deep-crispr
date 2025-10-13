@@ -109,15 +109,17 @@ jobs:
         with:
           version: "latest"
 
-      - name: Install CLI
+      - name: Install CLI and dependencies
         run: |
           cd lbx_mcp_universe_cli
-          uv pip install -e .
+          uv pip install --system lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl
+          uv pip install --system -e .
           cd ..
 
-      - name: Install template package
+      - name: Install template package and code_tools
         run: |
-          uv pip install -e .
+          uv pip install --system lbx_mcp_universe_cli/lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl
+          uv pip install --system -e .
 
       - name: Validate domain structure
         if: ${{ !inputs.skip_validation }}
@@ -128,9 +130,9 @@ jobs:
           echo "Validating domain: $DOMAIN"
           if [ -n "$VARIATION" ]; then
             echo "Validating variation: $VARIATION"
-            uv run lbx-cli validate --domain "$DOMAIN" --variation "$VARIATION"
+            alignerr_mcp validate --domain "$DOMAIN" --variation "$VARIATION"
           else
-            uv run lbx-cli validate --domain "$DOMAIN"
+            alignerr_mcp validate --domain "$DOMAIN"
           fi
 
       - name: Check completeness
@@ -138,7 +140,7 @@ jobs:
         run: |
           DOMAIN="${{ needs.detect-changes.outputs.domain }}"
           echo "Checking completeness for domain: $DOMAIN"
-          uv run lbx-cli validate-completeness --domain "$DOMAIN"
+          alignerr_mcp validate-completeness --domain "$DOMAIN"
 
   # Handle evaluation results and post to PR
   handle-results:
