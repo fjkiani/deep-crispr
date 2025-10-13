@@ -140,7 +140,7 @@ jobs:
         run: |
           DOMAIN="${{ needs.detect-changes.outputs.domain }}"
           echo "Checking completeness for domain: $DOMAIN"
-          uv run alignerr_mcp validate-completeness --domain "$DOMAIN"
+          alignerr_mcp validate-completeness --domain "$DOMAIN"
 
   # Handle evaluation results and post to PR
   handle-results:
