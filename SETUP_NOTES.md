@@ -12,7 +12,7 @@ For local development, the CLI directory has been copied into this repository. W
 
 ```bash
 cd ../lbx_mcp_universe_cli
-git remote add origin git@github.com:YOUR_ORG/lbx_mcp_universe_cli.git
+git remote add origin git@github.com:Alignerr-Code-Labeling/lbx_mcp_universe_cli.git
 git push -u origin main
 ```
 
@@ -23,7 +23,7 @@ Edit `.gitmodules` and replace `YOUR_ORG` with your actual GitHub organization/u
 ```ini
 [submodule "lbx_mcp_universe_cli"]
 	path = lbx_mcp_universe_cli
-	url = https://github.com/YOUR_ORG/lbx_mcp_universe_cli.git
+	url = https://github.com/Alignerr-Code-Labeling/lbx_mcp_universe_cli.git
 ```
 
 3. **Remove the copied CLI directory and add as proper submodule:**
@@ -33,7 +33,7 @@ Edit `.gitmodules` and replace `YOUR_ORG` with your actual GitHub organization/u
 git rm -rf lbx_mcp_universe_cli
 
 # Add as proper submodule
-git submodule add git@github.com:YOUR_ORG/lbx_mcp_universe_cli.git lbx_mcp_universe_cli
+git submodule add git@github.com:Alignerr-Code-Labeling/lbx_mcp_universe_cli.git lbx_mcp_universe_cli
 
 # Commit the change
 git add .gitmodules lbx_mcp_universe_cli
@@ -46,15 +46,13 @@ Edit `.github/workflows/sync-to-mother.yml` and update the mothership repository
 
 ```yaml
 # Find this line:
-git clone https://x-access-token:${GH_TOKEN}@github.com/YOUR_ORG/lbx_mcp_universe_mothership.git mothership
-
-# Replace YOUR_ORG with your actual organization
+git clone https://x-access-token:${GH_TOKEN}@github.com/Alignerr-Code-Labeling/lbx_mcp_universe_mothership.git mothership
 ```
 
 5. **Push the template repository:**
 
 ```bash
-git remote add origin git@github.com:YOUR_ORG/lbx_mcp_universe_template.git
+git remote add origin git@github.com:Alignerr-Code-Labeling/lbx_mcp_universe_template.git
 git push -u origin main
 ```
 
@@ -64,7 +62,7 @@ Once properly configured with GitHub remotes:
 
 ```bash
 # Clone with submodules
-git clone --recurse-submodules git@github.com:YOUR_ORG/lbx_mcp_universe_template.git
+git clone --recurse-submodules git@github.com:Alignerr-Code-Labeling/lbx_mcp_universe_template.git
 
 # Initialize submodules in existing clone
 git submodule update --init --recursive
@@ -84,11 +82,11 @@ Before using the CI/CD workflows, configure these secrets:
 
 ```bash
 gh secret set GH_ACCESS_TOKEN_WORKFLOW \
-  --org YOUR_ORG \
+  --org Alignerr-Code-Labeling \
   --body "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 
 gh secret set ANTHROPIC_API_KEY \
-  --org YOUR_ORG \
+  --org Alignerr-Code-Labeling \
   --body "sk-ant-xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
