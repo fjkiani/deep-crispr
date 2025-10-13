@@ -68,7 +68,7 @@ jobs:
         run: |
           echo "🔄 Cloning mothership repository..."
           # Update this URL to match your actual mothership repo
-          git clone https://x-access-token:${GH_TOKEN}@github.com/YOUR_ORG/lbx_mcp_universe_mothership.git mothership
+          git clone https://x-access-token:${GH_TOKEN}@github.com/Alignerr-Code-Labeling/lbx_mcp_universe_mothership.git mothership
           cd mothership
           git checkout ${{ inputs.branch || 'main' }}
 

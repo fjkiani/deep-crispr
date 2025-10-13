@@ -51,7 +51,7 @@ lbx_mcp_universe_mothership (aggregator)
 ### 1. Clone this template with submodules
 
 ```bash
-git clone --recurse-submodules git@github.com:YOUR_ORG/lbx_mcp_universe_template.git
+git clone --recurse-submodules git@github.com:Alignerr-Code-Labeling/lbx_mcp_universe_template.git
 cd lbx_mcp_universe_template
 ```
 
@@ -176,7 +176,7 @@ Required secrets for workflows:
 ```bash
 # Organization-level (recommended)
 gh secret set GH_ACCESS_TOKEN_WORKFLOW \
-  --org YOUR_ORG \
+  --org Alignerr-Code-Labeling \
   --body "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 
 # Or repository-level
