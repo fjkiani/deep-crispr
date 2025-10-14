@@ -280,21 +280,6 @@ It's comprehensive and will guide you through everything. You can always switch 
 
 ---
 
-## 📋 Quick Checklist Before You Start
-
-- [ ] I have Git installed
-- [ ] I have UV installed (or will install it)
-- [ ] I have a GitHub account
-- [ ] I know what domain I want to create (or ideas)
-- [ ] I have 1-3 weeks to dedicate to this
-- [ ] I'm ready to learn! 🚀
-
-**All checked?** Great! Start with your chosen guide above.
-
-**Some unchecked?** That's okay! The guides will help you with most of these.
-
----
-
 ## 🎯 Success Stories
 
 ### "I followed README.md and submitted my first domain in 10 days!"

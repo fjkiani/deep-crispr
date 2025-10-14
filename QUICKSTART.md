@@ -36,6 +36,22 @@ uv run alignerr_mcp create-domain --name your_domain
 # Document domain, tasks, and requirements
 ```
 
+## Discover MCP Servers
+
+```bash
+# List all available MCP servers and capabilities
+uv run alignerr_mcp servers capabilities
+
+# Get info on specific server
+uv run alignerr_mcp servers info google_search --capabilities
+
+# Install required servers
+uv run alignerr_mcp servers install google_search
+
+# Configure API keys
+uv run alignerr_mcp env setup
+```
+
 ## Validate & Submit
 
 ```bash
@@ -120,6 +136,7 @@ async def evaluator_name(llm_response, *args, **kwargs) -> Tuple[bool, str]:
 
 - 📖 [Full Tutorial](README.md) - Complete step-by-step guide
 - 🏆 [Reference Example](REFERENCE_EXAMPLE.md) - Deep dive into web_search
+- 🔌 [MCP Servers Guide](MCP_SERVERS_GUIDE.md) - Server capabilities and API setup
 - 💬 **Discord Channel** - Ask questions and get real-time support
 
 ## Pro Tips

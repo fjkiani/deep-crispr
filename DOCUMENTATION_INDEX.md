@@ -10,6 +10,7 @@ Complete guide to all documentation in this repository.
 | **[README.md](README.md)** | Complete step-by-step tutorial | First-time contributors | 45 min |
 | **[QUICKSTART.md](QUICKSTART.md)** | Fast-track guide | Experienced developers | 5 min |
 | **[STRUCTURE_GUIDE.md](STRUCTURE_GUIDE.md)** | Repository structure explained | When organizing files | 15 min |
+| **[MCP_SERVERS_GUIDE.md](MCP_SERVERS_GUIDE.md)** | MCP servers, capabilities, API keys | Setting up servers | 20 min |
 | **[WORKFLOW.md](WORKFLOW.md)** | Visual process flowcharts | Planning your contribution | 15 min |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | Contribution guidelines | Before submitting PRs | 20 min |
 | **[REFERENCE_EXAMPLE.md](REFERENCE_EXAMPLE.md)** | Deep dive into web_search | Learning by example | 25 min |
@@ -167,6 +168,12 @@ Session 3+:
 - [REFERENCE_EXAMPLE.md](REFERENCE_EXAMPLE.md) Task Structure
 - [CONTRIBUTING.md](CONTRIBUTING.md) Quality Standards
 - `domains/web_search/tasks/` Examples
+
+#### MCP Servers & API Keys
+- [MCP_SERVERS_GUIDE.md](MCP_SERVERS_GUIDE.md) ⭐ Complete guide
+- [MCP_SERVERS_GUIDE.md](MCP_SERVERS_GUIDE.md#configuring-api-keys) API Configuration
+- [README.md](README.md) Step 6.1-6.2
+- `lbx_mcp_universe_mcp_servers_mothership/servers/` Server examples
 
 #### Evaluators
 - [README.md](README.md) Step 5.3

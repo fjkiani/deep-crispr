@@ -10,6 +10,7 @@ This template repository is your starting point for contributing new benchmark d
 - **Not sure where to start?** → [Getting Started Guide](GETTING_STARTED.md) - Choose your learning path
 - **Experienced developer?** → [QUICKSTART Guide](QUICKSTART.md) - 5-minute fast track
 - **Need to understand structure?** → [Structure Guide](STRUCTURE_GUIDE.md) - Repository layout explained
+- **🔌 MCP Servers Guide** → [MCP Servers Guide](MCP_SERVERS_GUIDE.md) - List servers, capabilities, and API setup
 - **Want to contribute?** → [Contributing Guidelines](CONTRIBUTING.md) - Community guidelines
 - **Visual workflow guide?** → [Workflow Diagram](WORKFLOW.md) - Process flowcharts
 - **Deep dive into reference?** → [Reference Example](REFERENCE_EXAMPLE.md) - Study the example
@@ -81,7 +82,7 @@ Before starting, ensure you have:
 ### Recommended Tools
 
 - **GitHub CLI** (`gh`) - Makes PR creation easier
-  ```bash
+```bash
   # Install gh
   brew install gh  # macOS
   # or download from https://cli.github.com/
@@ -484,24 +485,52 @@ Update `domains/email_automation/README.md` with:
 
 Before submitting a PR, test your domain locally.
 
-#### Step 6.1: Setup Environment
+#### Step 6.1: Setup Environment and API Keys
 
 ```bash
-# Setup LLM environment
+# Interactive setup for all API keys (LLMs + MCP servers)
+uv run alignerr_mcp env setup
+
+# Or setup specific category
 uv run alignerr_mcp env setup --category llm
+
+# Check configuration status
+uv run alignerr_mcp env status
+
+# View required environment variables
+uv run alignerr_mcp env show
 ```
 
-This configures API keys for LLM providers.
+This configures API keys for:
+- LLM providers (OpenAI, Anthropic, etc.)
+- MCP servers (SerpAPI, API Football, etc.)
+- Other services your domain requires
 
-#### Step 6.2: Install Required MCP Servers
+**📖 Complete guide:** [MCP Servers Guide - Configuring API Keys](MCP_SERVERS_GUIDE.md#configuring-api-keys)
+
+#### Step 6.2: Discover and Install Required MCP Servers
 
 ```bash
+# List all available MCP servers
+uv run alignerr_mcp servers list
+
+# View all server capabilities and required API keys
+uv run alignerr_mcp servers capabilities
+
+# Get detailed info about a specific server
+uv run alignerr_mcp servers info email --capabilities
+
 # Install servers your domain needs
 uv run alignerr_mcp servers install email
 
 # Verify installation
-uv run alignerr_mcp servers list
+uv run alignerr_mcp servers list --installed
 ```
+
+**🔌 See the [MCP Servers Guide](MCP_SERVERS_GUIDE.md) for complete information on:**
+- All available servers and their capabilities
+- How to configure API keys
+- Server-specific setup instructions
 
 #### Step 6.3: Basic Validation
 
@@ -1250,7 +1279,7 @@ JSONDecodeError: Expecting ',' delimiter: line 10 column 5
 **Solutions:**
 
 1. **Validate JSON:**
-   ```bash
+```bash
    # Use jq to check syntax
    jq . domains/your_domain/tasks/task_0001.json
    ```
@@ -1265,7 +1294,7 @@ JSONDecodeError: Expecting ',' delimiter: line 10 column 5
    - [JSONLint](https://jsonlint.com/)
    - VS Code with JSON extension
    - Python's json.tool:
-     ```bash
+```bash
      python -m json.tool task_0001.json
      ```
 
@@ -1282,7 +1311,7 @@ API key detected in commit
 **Solutions:**
 
 1. **Remove secret from files:**
-   ```bash
+```bash
    # Edit file to remove secret
    vim domains/your_domain/config.yaml
    
