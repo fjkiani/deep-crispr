@@ -138,12 +138,13 @@ jobs:
             alignerr_mcp validate --domain "$DOMAIN"
           fi
 
-      - name: Check completeness
-        if: ${{ !inputs.pilot_mode && !contains(github.event.pull_request.title || '', '[pilot]') }}
-        run: |
-          DOMAIN="${{ needs.detect-changes.outputs.domain }}"
-          echo "Checking completeness for domain: $DOMAIN"
-          alignerr_mcp validate-completeness --domain "$DOMAIN"
+      # Completeness check disabled - command not yet implemented
+      # - name: Check completeness
+      #   if: ${{ !inputs.pilot_mode && !contains(github.event.pull_request.title || '', '[pilot]') }}
+      #   run: |
+      #     DOMAIN="${{ needs.detect-changes.outputs.domain }}"
+      #     echo "Checking completeness for domain: $DOMAIN"
+      #     alignerr_mcp validate-completeness --domain "$DOMAIN"
 
   # Handle evaluation results and post to PR
   handle-results:
