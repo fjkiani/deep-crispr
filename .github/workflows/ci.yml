@@ -56,10 +56,8 @@ jobs:
   # All validation and evaluation logic lives in lbx_mcp_universe_evaluation_pipeline repo
   # This workflow just triggers it and handles the results
   #
-  # Required secrets (passed via secrets: inherit):
-  # - GH_ACCESS_TOKEN_WORKFLOW: Token to clone private repos
-  # - SERP_API_KEY: Google search API key for google-search MCP server
-  # - OPENAI_API_KEY: OpenAI API key for GPT models
+  # Note: Only GH_ACCESS_TOKEN_WORKFLOW is passed from template repo
+  # API keys (OPENAI_API_KEY, SERP_API_KEY, etc.) are configured in the evaluation pipeline repo
   trigger-evaluation:
     if: |
       github.actor != 'github-actions[bot]' && 
@@ -72,8 +70,6 @@ jobs:
       id-token: write
     secrets:
       GH_ACCESS_TOKEN_WORKFLOW: ${{ secrets.GH_ACCESS_TOKEN_WORKFLOW }}
-      SERP_API_KEY: ${{ secrets.SERP_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     with:
       source_repo: ${{ github.repository }}
       source_ref: ${{ github.head_ref || github.ref_name }}
