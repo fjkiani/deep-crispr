@@ -64,7 +64,7 @@ jobs:
       github.actor != 'github-actions[bot]' && 
       !contains(github.event.pull_request.title || '', '[skip ci]') &&
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true)
-    uses: Alignerr-Code-Labeling/lbx_mcp_universe_evaluation_pipeline/.github/workflows/evaluate.yml@main
+    uses: Alignerr-Code-Labeling/lbx_mcp_universe_evaluation_pipeline/.github/workflows/evaluation.yml@main
     permissions:
       contents: read
       pull-requests: write
