@@ -54,7 +54,7 @@ def google_search__call_gpt(
     context: Context = kwargs.get("context", Context())
     client = OpenAI(api_key=context.get_env("OPENAI_API_KEY"))
     response = None
-    # 5 attempts
+    # 5 attempts max
     attempt = 5
     while attempt > 0:
         try:
