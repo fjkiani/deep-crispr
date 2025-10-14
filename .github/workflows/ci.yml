@@ -65,6 +65,9 @@ jobs:
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
       - name: Create Job Summary
         env:
           VALIDATION_STATUS: ${{ needs.trigger-evaluation.outputs.validation_status }}
