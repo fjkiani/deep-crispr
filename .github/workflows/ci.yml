@@ -23,10 +23,6 @@ on:
         description: "Domain to evaluate (e.g., web_search)"
         required: true
         type: string
-      variation:
-        description: "Variation to evaluate (optional - leave empty for all)"
-        required: false
-        type: string
       skip_validation:
         description: "Skip validation checks"
         required: false
@@ -74,7 +70,6 @@ jobs:
       source_repo: ${{ github.repository }}
       source_ref: ${{ github.head_ref || github.ref_name }}
       domain: ${{ github.event_name == 'workflow_dispatch' && inputs.domain || '' }}
-      variation: ${{ github.event_name == 'workflow_dispatch' && inputs.variation || '' }}
       skip_validation: ${{ inputs.skip_validation || false }}
       run_agent: ${{ inputs.run_agent || false }}
       pilot_mode: ${{ inputs.pilot_mode || false }}
