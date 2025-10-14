@@ -1,5 +1,7 @@
 # Reference Implementation: Web Search Domain
 
+> **First-time contributor?** Start with the [main README](README.md) for a complete step-by-step tutorial!
+
 ## Overview
 
 This template repository includes a **complete, production-ready reference implementation** of the Web Search domain. This serves as the **gold standard** for creating new benchmark domains.
