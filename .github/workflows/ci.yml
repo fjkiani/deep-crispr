@@ -68,8 +68,7 @@ jobs:
       contents: read
       pull-requests: write
       id-token: write
-    secrets:
-      GH_ACCESS_TOKEN_WORKFLOW: ${{ secrets.GH_ACCESS_TOKEN_WORKFLOW }}
+    secrets: inherit
     with:
       source_repo: ${{ github.repository }}
       source_ref: ${{ github.head_ref || github.ref_name }}
