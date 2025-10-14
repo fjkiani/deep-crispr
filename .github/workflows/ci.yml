@@ -3,7 +3,7 @@ name: Domain Validation and Evaluation
 run-name: >-
   ${{
     github.event_name == 'workflow_dispatch'
-    && format('Manual - {0}/{1}', inputs.domain, inputs.variation || 'all')
+    && format('Manual - {0}', inputs.domain)
     || format('PR #{0}', github.event.pull_request.number || github.run_number)
   }}
 
@@ -23,21 +23,6 @@ on:
         description: "Domain to evaluate (e.g., web_search)"
         required: true
         type: string
-      skip_validation:
-        description: "Skip validation checks"
-        required: false
-        type: boolean
-        default: false
-      run_agent:
-        description: "Run agent evaluation (expensive Pass@K testing)"
-        required: false
-        type: boolean
-        default: false
-      pilot_mode:
-        description: "Allow variations with fewer than 100 tasks"
-        required: false
-        type: boolean
-        default: false
 
 # Cancel older runs when new pushes happen
 concurrency:
@@ -56,9 +41,8 @@ jobs:
   # All validation and evaluation logic lives in lbx_mcp_universe_evaluation_pipeline repo
   # This workflow just triggers it and handles the results
   #
-  # Note: secrets: inherit passes ALL secrets from template repo to evaluation pipeline
-  # Required: GH_ACCESS_TOKEN_WORKFLOW, OPENAI_API_KEY, SERP_API_KEY
-  # Optional: ANTHROPIC_API_KEY
+  # Note: Only pass GH_ACCESS_TOKEN_WORKFLOW from template repo to access source code
+  # Evaluation pipeline uses its own repository secrets for API keys (OPENAI_API_KEY, SERP_API_KEY, ANTHROPIC_API_KEY)
   trigger-evaluation:
     if: |
       github.actor != 'github-actions[bot]' && 
@@ -69,14 +53,12 @@ jobs:
       contents: read
       pull-requests: write
       id-token: write
-    secrets: inherit
+    secrets:
+      GH_ACCESS_TOKEN_WORKFLOW: ${{ secrets.GH_ACCESS_TOKEN_WORKFLOW }}
     with:
       source_repo: ${{ github.repository }}
       source_ref: ${{ github.head_ref || github.ref_name }}
       domain: ${{ github.event_name == 'workflow_dispatch' && inputs.domain || '' }}
-      skip_validation: ${{ inputs.skip_validation || false }}
-      run_agent: ${{ inputs.run_agent || false }}
-      pilot_mode: ${{ inputs.pilot_mode || false }}
 
   # Handle evaluation results and post to PR
   handle-results:
