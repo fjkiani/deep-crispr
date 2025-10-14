@@ -20,25 +20,25 @@ on:
   workflow_dispatch:
     inputs:
       domain:
-        description: "Domain to evaluate (e.g., airline, banking_services)"
+        description: "Domain to evaluate (e.g., web_search)"
         required: true
         type: string
       variation:
-        description: "Variation to evaluate (e.g., variation_1, variation_2) - leave empty for all variations"
+        description: "Variation to evaluate (optional - leave empty for all)"
         required: false
         type: string
       skip_validation:
-        description: "Skip validation checks and go straight to evaluation"
+        description: "Skip validation checks"
         required: false
         type: boolean
         default: false
       run_agent:
-        description: "Run agent evaluation (expensive, only enable when needed)"
+        description: "Run agent evaluation (expensive Pass@K testing)"
         required: false
         type: boolean
         default: false
       pilot_mode:
-        description: "Allow variations with fewer than 100 tasks (useful for pilot phase)"
+        description: "Allow variations with fewer than 100 tasks"
         required: false
         type: boolean
         default: false
@@ -56,95 +56,32 @@ permissions:
   id-token: write
 
 jobs:
-  # Detect changed domains from PR
-  detect-changes:
-    if: github.actor != 'github-actions[bot]' && !contains(github.event.pull_request.title || '', '[skip ci]') && (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true)
-    runs-on: ubuntu-latest
-    outputs:
-      domain: ${{ steps.detect.outputs.domain }}
-      variation: ${{ steps.detect.outputs.variation }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          submodules: recursive
-          token: ${{ secrets.GH_ACCESS_TOKEN_WORKFLOW }}
-
-      - name: Detect changed domain
-        id: detect
-        run: |
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            echo "domain=${{ inputs.domain }}" >> $GITHUB_OUTPUT
-            echo "variation=${{ inputs.variation }}" >> $GITHUB_OUTPUT
-          else
-            # Detect from git diff
-            CHANGED_FILES=$(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }})
-            DOMAIN=$(echo "$CHANGED_FILES" | grep "^domains/" | cut -d'/' -f2 | sort -u | head -1)
-            VARIATION=$(echo "$CHANGED_FILES" | grep "^domains/.*/variations/" | cut -d'/' -f4 | sort -u | head -1)
-            echo "domain=$DOMAIN" >> $GITHUB_OUTPUT
-            echo "variation=$VARIATION" >> $GITHUB_OUTPUT
-          fi
-
-  # Validation job
-  validate:
-    needs: detect-changes
-    if: ${{ needs.detect-changes.outputs.domain != '' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          submodules: recursive
-          token: ${{ secrets.GH_ACCESS_TOKEN_WORKFLOW }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
-        with:
-          version: "latest"
-
-      - name: Install CLI and dependencies
-        run: |
-          cd lbx_mcp_universe_cli
-          uv pip install --system lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl
-          uv pip install --system -e .
-          cd ..
-
-      - name: Install template package and code_tools
-        run: |
-          uv pip install --system lbx_mcp_universe_cli/lbx_cli/libs/lb_code_tools-0.1.0-py3-none-any.whl
-          uv pip install --system -e .
-
-      - name: Validate domain structure
-        if: ${{ !inputs.skip_validation }}
-        run: |
-          DOMAIN="${{ needs.detect-changes.outputs.domain }}"
-          VARIATION="${{ needs.detect-changes.outputs.variation }}"
-          
-          echo "Validating domain: $DOMAIN"
-          if [ -n "$VARIATION" ]; then
-            echo "Validating variation: $VARIATION"
-            alignerr_mcp validate --domain "$DOMAIN" --variation "$VARIATION"
-          else
-            alignerr_mcp validate --domain "$DOMAIN"
-          fi
-
-      - name: Check completeness
-        if: ${{ !inputs.pilot_mode && !contains(github.event.pull_request.title || '', '[pilot]') }}
-        run: |
-          DOMAIN="${{ needs.detect-changes.outputs.domain }}"
-          echo "Checking completeness for domain: $DOMAIN"
-          alignerr_mcp validate-completeness --domain "$DOMAIN"
+  # Trigger centralized evaluation pipeline
+  # All validation and evaluation logic lives in lbx_mcp_universe_evaluation_pipeline repo
+  # This workflow just triggers it and handles the results
+  trigger-evaluation:
+    if: |
+      github.actor != 'github-actions[bot]' && 
+      !contains(github.event.pull_request.title || '', '[skip ci]') &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true)
+    uses: Alignerr-Code-Labeling/lbx_mcp_universe_evaluation_pipeline/.github/workflows/evaluation.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    secrets: inherit
+    with:
+      source_repo: ${{ github.repository }}
+      source_ref: ${{ github.head_ref || github.ref_name }}
+      domain: ${{ github.event_name == 'workflow_dispatch' && inputs.domain || '' }}
+      variation: ${{ github.event_name == 'workflow_dispatch' && inputs.variation || '' }}
+      skip_validation: ${{ inputs.skip_validation || false }}
+      run_agent: ${{ inputs.run_agent || false }}
+      pilot_mode: ${{ inputs.pilot_mode || false }}
 
   # Handle evaluation results and post to PR
   handle-results:
-    needs: [detect-changes, validate]
+    needs: [trigger-evaluation]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -153,8 +90,8 @@ jobs:
 
       - name: Create Job Summary
         env:
-          VALIDATION_STATUS: ${{ needs.validate.result }}
-          DOMAIN: ${{ needs.detect-changes.outputs.domain }}
+          VALIDATION_STATUS: ${{ needs.trigger-evaluation.outputs.validation_status }}
+          DOMAIN: ${{ needs.trigger-evaluation.outputs.domain }}
         run: |
           cat >> $GITHUB_STEP_SUMMARY << 'EOF'
           ## 📊 Validation Results Summary
@@ -171,8 +108,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATION_STATUS: ${{ needs.validate.result }}
-          DOMAIN: ${{ needs.detect-changes.outputs.domain }}
+          VALIDATION_STATUS: ${{ needs.trigger-evaluation.outputs.validation_status }}
+          DOMAIN: ${{ needs.trigger-evaluation.outputs.domain }}
           PR_NUMBER: ${{ github.event.number }}
         run: |
           # Find and delete old bot comments
@@ -207,13 +144,12 @@ jobs:
 
       - name: Determine Overall Status
         run: |
-          VALIDATION_STATUS="${{ needs.validate.result }}"
+          VALIDATION_STATUS="${{ needs.trigger-evaluation.outputs.validation_status }}"
           
-          if [[ "$VALIDATION_STATUS" == "failure" ]]; then
+          if [[ "$VALIDATION_STATUS" == *"FAIL"* ]]; then
             echo "❌ Validation failed"
             exit 1
           else
             echo "✅ Validation passed"
             exit 0
           fi
-
