@@ -56,8 +56,9 @@ jobs:
   # All validation and evaluation logic lives in lbx_mcp_universe_evaluation_pipeline repo
   # This workflow just triggers it and handles the results
   #
-  # Note: Only GH_ACCESS_TOKEN_WORKFLOW is passed from template repo
-  # API keys (OPENAI_API_KEY, SERP_API_KEY, etc.) are configured in the evaluation pipeline repo
+  # Note: secrets: inherit passes ALL secrets from template repo to evaluation pipeline
+  # Required: GH_ACCESS_TOKEN_WORKFLOW, OPENAI_API_KEY, SERP_API_KEY
+  # Optional: ANTHROPIC_API_KEY
   trigger-evaluation:
     if: |
       github.actor != 'github-actions[bot]' && 
