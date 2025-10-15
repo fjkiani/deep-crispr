@@ -22,7 +22,7 @@ uv run alignerr_mcp validate --domain web_search
 
 This template includes a **complete, production-ready example domain**: **`web_search`**
 
-✅ **55 high-quality tasks**  
+✅ **5-6 high-quality tasks**  
 ✅ **LLM-as-a-judge evaluation**  
 ✅ **Complete documentation**  
 ✅ **Best practices demonstrated**  

@@ -286,7 +286,7 @@ It's comprehensive and will guide you through everything. You can always switch 
 - First-time contributor
 - No prior MCP experience
 - Created email_automation domain
-- 55 tasks, Pass@1: 48%
+- 5-6 tasks, Pass@1: 48%
 
 ### "QUICKSTART.md got me up and running in 15 minutes"
 - Experienced developer
