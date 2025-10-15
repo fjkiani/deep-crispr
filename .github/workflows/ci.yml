@@ -77,9 +77,14 @@ jobs:
     steps:
       - name: Trigger evaluation in mothership
         run: |
-          curl -X POST \
+          echo "🔔 Triggering evaluation in mothership repo..."
+          echo "Source repo: ${{ github.repository }}"
+          echo "PR number: ${{ github.event.pull_request.number || 0 }}"
+          echo "Domain: ${{ github.event_name == 'workflow_dispatch' && inputs.domain || 'auto-detect' }}"
+          
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
             -H "Accept: application/vnd.github+json" \
-            -H "Authorization: token ${{ secrets.MOTHERSHIP_DISPATCH_TOKEN }}" \
+            -H "Authorization: token ${{secrets.MOTHERSHIP_DISPATCH_TOKEN }}" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             https://api.github.com/repos/Alignerr-Code-Labeling/lbx_mcp_universe_evaluation_pipeline/dispatches \
             -d '{
@@ -87,7 +92,7 @@ jobs:
               "client_payload": {
                 "source_repo": "${{ github.repository }}",
                 "source_ref": "${{ github.head_ref || github.ref_name }}",
-                "pr_number": "${{ github.event.pull_request.number || 0 }}",
+                "pr_number": "${{ github.event.pull_request.number | | 0 }}",
                 "domain": "${{ github.event_name == 'workflow_dispatch' && inputs.domain || '' }}",
                 "skip_validation": ${{ inputs.skip_validation || false }},
                 "run_agent": ${{ inputs.run_agent || false }},
@@ -95,8 +100,22 @@ jobs:
                 "runs_per_model": ${{ inputs.runs_per_model || 2 }},
                 "concurrent_runs": ${{ inputs.concurrent_runs || 4 }}
               }
-            }'
+            }')
           
-          echo "✅ Triggered evaluation in mothership repo"
-          echo "Results will be posted as a comment on this PR by the mothership workflow"
-          echo "Build logs are kept private in the mothership repository"
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          RESPONSE_BODY=$(echo "$RESPONSE" | head -n-1)
+          
+          if [ "$HTTP_CODE" -eq 204 ]; then
+            echo "✅ Successfully triggered evaluation in mothership repo"
+            echo "Results will be posted as a comment on this PR"
+            echo "Build logs are kept private for security"
+          else
+            echo "❌ Failed to trigger mothership (HTTP $HTTP_CODE)"
+            echo "Response: $RESPONSE_BODY"
+            echo ""
+            echo "Please check:"
+            echo "1. MOTHERSHIP_DISPATCH_TOKEN secret is set in template repo"
+            echo "2. Token has 'Actions: Read/Write' permission"
+            echo "3. Token has access to lbx_mcp_universe_evaluation_pipeline repo"
+            exit 1
+          fi
