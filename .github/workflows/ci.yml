@@ -147,7 +147,7 @@ jobs:
           <sub>Automated validation from lbx-mcp-universe</sub>
           COMMENT_EOF
 
-          gh pr comment ${PR_NUMBER} --body-file comment.md
+          gh pr comment ${PR_NUMBER} --repo ${{ github.repository }} --body-file comment.md
 
       - name: Determine Overall Status
         run: |
