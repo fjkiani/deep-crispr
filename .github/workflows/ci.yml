@@ -84,7 +84,7 @@ jobs:
           
           RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
             -H "Accept: application/vnd.github+json" \
-            -H "Authorization: token ${{secrets.MOTHERSHIP_DISPATCH_TOKEN }}" \
+            -H "Authorization: token ${{ secrets.GH_ACCESS_TOKEN_WORKFLOW }}" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             https://api.github.com/repos/Alignerr-Code-Labeling/lbx_mcp_universe_evaluation_pipeline/dispatches \
             -d '{
@@ -114,7 +114,7 @@ jobs:
             echo "Response: $RESPONSE_BODY"
             echo ""
             echo "Please check:"
-            echo "1. MOTHERSHIP_DISPATCH_TOKEN secret is set in template repo"
+            echo "1. GH_ACCESS_TOKEN_WORKFLOW secret is set in template repo"
             echo "2. Token has 'Actions: Read/Write' permission"
             echo "3. Token has access to lbx_mcp_universe_evaluation_pipeline repo"
             exit 1
