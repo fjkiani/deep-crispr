@@ -38,6 +38,16 @@ on:
         required: false
         type: boolean
         default: false
+      runs_per_model:
+        description: "Number of runs per model (Pass@K, default: 2)"
+        required: false
+        type: number
+        default: 2
+      concurrent_runs:
+        description: "Maximum concurrent runs (default: 4)"
+        required: false
+        type: number
+        default: 4
 
 # Cancel older runs when new pushes happen
 concurrency:
@@ -76,6 +86,8 @@ jobs:
       skip_validation: ${{ inputs.skip_validation || false }}
       run_agent: ${{ inputs.run_agent || false }}
       pilot_mode: ${{ inputs.pilot_mode || false }}
+      runs_per_model: ${{ inputs.runs_per_model || 2 }}
+      concurrent_runs: ${{ inputs.concurrent_runs || 4 }}
 
   # Handle evaluation results and post to PR
   handle-results:
