@@ -31,7 +31,7 @@ domains/web_search/
 ## Why This Is Reference-Grade
 
 ### 1. Production Quality
-- ✅ **55 tasks** - Comprehensive coverage
+- ✅ **5-6 tasks** - Comprehensive coverage
 - ✅ **5 categories** - Diverse task types
 - ✅ **LLM-as-a-judge** - Flexible evaluation
 - ✅ **Real-world** - Practical use cases
@@ -372,7 +372,7 @@ Execution Time: ~45s/task   ✅ Reasonable
 This reference implementation demonstrates:
 
 ✅ **Complete domain structure**  
-✅ **High-quality tasks (55)**  
+✅ **High-quality tasks (5-6)**  
 ✅ **Flexible evaluation (LLM-as-a-judge)**  
 ✅ **Comprehensive documentation**  
 ✅ **Best practices throughout**  

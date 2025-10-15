@@ -14,8 +14,8 @@ This template repository is configured to use **UV** (modern Python package mana
 ### 1. Clone Template with Submodules
 
 ```bash
-git clone --recurse-submodules <template-repo-url>
-cd lbx_mcp_universe_template
+git clone --recurse-submodules https://github.com/Alignerr-Code-Labeling/lbx_mcp_universe_mcp_servers_mothership
+git clone --recurse-submodules https://github.com/Alignerr-Code-Labeling/lbx_mcp_universe_cli
 ```
 
 If you already cloned without submodules:

@@ -2,7 +2,8 @@
 
 **Status:** ✅ Reference-Grade Example
 
-This domain serves as the **gold standard** for implementing MCP benchmark domains. It demonstrates best practices for structure, task design, evaluation, and documentation.
+Note that the tasks here are very simple, real tasks should have additional complexity.
+It demonstrates best practices for structure, task design, evaluation, and documentation.
 
 ## Overview
 

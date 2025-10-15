@@ -27,7 +27,7 @@ lbx_mcp_universe_template/
 │           ├── config.yaml           Benchmark configuration
 │           ├── README.md             Domain documentation
 │           ├── TASK_BREAKDOWN.md     Task categories
-│           ├── tasks/                Task definitions (55 files)
+│           ├── tasks/                Task definitions (5-6 files)
 │           │   ├── info_search_task_0001.json
 │           │   ├── info_search_task_0002.json
 │           │   └── ... (53 more)

@@ -36,15 +36,6 @@ Before investing time in a new domain:
 - Ensure domain fits the project
 - Get guidance on implementation
 
-### 2. Fork and Clone
-
-```bash
-# Fork via GitHub UI, then:
-git clone --recurse-submodules git@github.com:YOUR_USERNAME/lbx_mcp_universe_template.git
-cd lbx_mcp_universe_template
-uv sync
-```
-
 ### 3. Create Feature Branch
 
 Follow the naming convention:
@@ -63,9 +54,7 @@ git checkout -b docs/{topic}
 ### 4. Implement Your Contribution
 
 **For new domains:**
-- Create 50+ high-quality tasks
-- Implement robust evaluators
-- Write comprehensive documentation
+- Create 5-6 high-quality, complex tasks that ideally use more than one MCP server.
 - Follow the [web_search](domains/web_search/) structure
 
 **Quality checklist:**
@@ -149,7 +138,7 @@ Brief description of what this PR adds/changes.
 
 ## Domain Details (for new domains)
 - **Domain Name:** your_domain
-- **Task Count:** 55
+- **Task Count:** 5-6+
 - **MCP Servers:** server1, server2
 - **Categories:** category1, category2, category3
 
@@ -162,7 +151,7 @@ Brief description of what this PR adds/changes.
 ```
 ✅ Structure: PASS
 ✅ Config: PASS
-✅ Tasks: PASS (55/55)
+✅ Tasks: PASS (5/5)
 ✅ Evaluators: PASS
 
 Pass@1: 45%
@@ -171,7 +160,7 @@ Zero score: 2%
 ```
 
 ## Checklist
-- [ ] 50+ tasks created
+- [ ] 5-6+ tasks created
 - [ ] All tasks follow naming convention
 - [ ] Config file is valid
 - [ ] Evaluators implemented and tested
@@ -237,7 +226,7 @@ Your PR will be merged if:
 - ✅ Code follows existing patterns
 
 ### Quality Requirements
-- ✅ 50+ high-quality tasks
+- ✅ 5-6+ high-quality tasks
 - ✅ Pass@1 between 30-70%
 - ✅ Pass@3 between 50-85%
 - ✅ Zero score rate < 5%
@@ -258,7 +247,6 @@ Your PR will be merged if:
 
 ### Don't Submit
 
-- ❌ Domains with < 50 tasks
 - ❌ Tasks with hardcoded secrets
 - ❌ Incomplete documentation
 - ❌ Copy-pasted tasks without customization
@@ -483,12 +471,12 @@ Include:
 
 ### Domain Quality Metrics
 
-| Metric | Target | Acceptable | Needs Work |
-|--------|--------|------------|------------|
-| Pass@1 | 40-60% | 30-70% | <30% or >70% |
-| Pass@3 | 60-80% | 50-85% | <50% or >85% |
-| Zero score | 0% | <5% | >5% |
-| Task count | 55+ | 50+ | <50 |
+| Metric | Target   | Acceptable | Needs Work   |
+|--------|--------  |------------|------------  |
+| Pass@1 | 40-60%   | 30-70%     | <30% or >70% |
+| Pass@3 | 60-80%   | 50-85%     | <50% or >85% |
+| Zero score | 0%   | <5%        | >5%          |
+| Task count | 5-6+ | 4          | <4           |
 
 ### Review Turnaround
 
