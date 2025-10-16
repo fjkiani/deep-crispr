@@ -3,7 +3,7 @@ spec:
   name: llm-1
   type: litellm
   config:
-    model_name: gemini-2.5-flash
+    model_name: gemini-2.5-pro
 
 ---
 kind: agent
