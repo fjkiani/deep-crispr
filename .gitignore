@@ -55,5 +55,7 @@ htmlcov/
 domains/**/data/*.db
 domains/**/data/*.sqlite
 
+reports/*
+
 google-service-account.json
 

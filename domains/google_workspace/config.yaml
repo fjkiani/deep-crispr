@@ -48,6 +48,9 @@ spec:
   description: Test agent for Google Workspace automation tasks including Sheets and Docs.
   agent: ReAct-agent
   tasks:
-    - tasks/google_sheets_task_001.json
-    - tasks/google_docs_task_001.json
-    - tasks/google_slides_task_001.json
+    # - tasks/google_sheets_task_001.json
+    # - tasks/google_sheets_task_002.json
+    - tasks/google_sheets_task_003.json
+    # - tasks/google_docs_task_001.json
+    # - tasks/google_docs_task_002.json
+    # - tasks/google_slides_task_001.json
