@@ -178,7 +178,7 @@ def get_presentation_content(presentation_id: str) -> str:
     try:
         service = get_slides_service()
         presentation = service.presentations().get(presentationId=presentation_id).execute()
-
+        print('Got presentation content')
         # Extract slides content
         slides_content = []
         for slide in presentation.get('slides', []):
