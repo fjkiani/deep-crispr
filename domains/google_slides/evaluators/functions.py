@@ -230,13 +230,6 @@ def get_presentation_content(presentation_id: str) -> str:
                 slide_data['page_elements'].append(element_data)
 
             slides_content.append(slide_data)
-        print('Returning presentation content')
-        print(json.dumps({
-            "presentation_id": presentation_id,
-            "title": presentation.get('title', ''),
-            "slides": slides_content,
-            "slide_count": len(slides_content)
-        }))
         return json.dumps({
             "presentation_id": presentation_id,
             "title": presentation.get('title', ''),
@@ -482,7 +475,6 @@ async def evaluate_faang_presentation(llm_response: Any, expected_values: Any, o
     # Parse JSON if it's a string
     if isinstance(user_output_dict, str):
         try:
-            import json
             user_output_dict = json.loads(user_output_dict)
         except json.JSONDecodeError:
             pass  # Keep as string if not valid JSON
@@ -582,7 +574,6 @@ async def check_presentation_list(llm_response: Any, expected_values: Any, op_ar
     # Parse JSON if it's a string
     if isinstance(user_output_dict, str):
         try:
-            import json
             user_output_dict = json.loads(user_output_dict)
         except json.JSONDecodeError:
             pass
