@@ -1,2 +1,0 @@
-"""Flight delay domain evaluators."""
-

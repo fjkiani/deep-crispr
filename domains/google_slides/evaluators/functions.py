@@ -6,12 +6,21 @@ import os
 import json
 from pathlib import Path
 from typing import Any, Tuple
+import google.auth
 from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from lbx_cli.mcpuniverse.evaluator.functions import compare_func, FunctionResult
 
 # Constants
-SCOPES = ['https://www.googleapis.com/auth/presentations.readonly']
+SCOPES = [
+    'https://www.googleapis.com/auth/presentations.readonly',
+    'https://www.googleapis.com/auth/spreadsheets.readonly',
+    'https://www.googleapis.com/auth/documents.readonly',
+    'https://www.googleapis.com/auth/drive.readonly'
+]
 
 def _get_service_account_path():
     """Get the service account path, checking multiple locations."""
@@ -20,32 +29,140 @@ def _get_service_account_path():
     if env_path and os.path.exists(env_path):
         return env_path
 
-    # Check current directory
-    if os.path.exists('google-service-account.json'):
-        return 'google-service-account.json'
+    # Check common filenames in current directory
+    for filename in ['google-service-account.json', 'service_account.json']:
+        if os.path.exists(filename):
+            return filename
 
-    # Check project root (go up from mcpuniverse/evaluator/google_slides/)
+    # Check project root (go up from domains/google_slides/evaluators/)
     project_root = Path(__file__).parent.parent.parent.parent
-    root_service_account = project_root / 'google-service-account.json'
-    if root_service_account.exists():
-        return str(root_service_account)
+    for filename in ['google-service-account.json', 'service_account.json']:
+        root_service_account = project_root / filename
+        if root_service_account.exists():
+            return str(root_service_account)
 
-    return 'google-service-account.json'  # Default fallback
+    return None  # No service account file found
 
-SERVICE_ACCOUNT_PATH = _get_service_account_path()
+
+def _get_oauth_credentials():
+    """
+    Get OAuth 2.0 credentials for Google APIs.
+    
+    This function handles the OAuth flow for user authentication:
+    1. Checks for existing token (token.json)
+    2. Refreshes token if expired
+    3. Runs OAuth flow if no valid token exists
+    
+    Returns:
+        Credentials object or None if OAuth credentials not available
+    """
+    # Check for token file (stores user's access and refresh tokens)
+    token_path = Path(__file__).parent.parent.parent.parent / 'token.json'
+    oauth_creds_path = Path(__file__).parent.parent.parent.parent / 'oauth_credentials.json'
+    
+    creds = None
+    
+    # Load existing token
+    if token_path.exists():
+        try:
+            creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
+        except Exception as e:
+            print(f"⚠️  Could not load token: {e}")
+    
+    # If no valid credentials, get new ones
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            # Refresh the token
+            try:
+                print("🔄 Refreshing OAuth token...")
+                creds.refresh(Request())
+                print("✅ Token refreshed")
+            except Exception as e:
+                print(f"⚠️  Could not refresh token: {e}")
+                creds = None
+        
+        # Run OAuth flow if needed
+        if not creds and oauth_creds_path.exists():
+            print("🔐 Starting OAuth authentication flow...")
+            print("   A browser window will open for you to authorize access.")
+            try:
+                flow = InstalledAppFlow.from_client_secrets_file(
+                    str(oauth_creds_path), SCOPES)
+                creds = flow.run_local_server(port=0)
+                print("✅ OAuth authentication successful!")
+                
+                # Save the credentials for next time
+                with open(token_path, 'w') as token:
+                    token.write(creds.to_json())
+                print(f"💾 Token saved to {token_path}")
+            except Exception as e:
+                print(f"❌ OAuth flow failed: {e}")
+                return None
+    
+    return creds
 
 
 def get_slides_service():
-    """Get authenticated Google Slides service."""
-    if SERVICE_ACCOUNT_PATH and os.path.exists(SERVICE_ACCOUNT_PATH):
+    """
+    Get authenticated Google Slides service.
+    
+    Supports multiple authentication methods in order of preference:
+    1. OAuth 2.0 (user credentials) - best for local development
+    2. Application Default Credentials (ADC) - includes Workload Identity in GCP/GitHub Actions
+    3. Service account JSON file (for automation)
+    
+    Returns:
+        Google Slides API service object
+    
+    Raises:
+        ValueError: If no authentication method is available
+    """
+    creds = None
+    
+    # Method 1: Try OAuth credentials first (best for local dev)
+    creds = _get_oauth_credentials()
+    if creds:
+        print("✅ Using OAuth 2.0 credentials")
+        return build('slides', 'v1', credentials=creds)
+    
+    # Method 2: Try Application Default Credentials (for CI/CD)
+    try:
+        creds, project = google.auth.default(scopes=SCOPES)
+        print(f"✅ Using Application Default Credentials (project: {project})")
+        return build('slides', 'v1', credentials=creds)
+    except google.auth.exceptions.DefaultCredentialsError:
+        print("⚠️  No Application Default Credentials found")
+    
+    # Method 3: Fallback to service account JSON file
+    service_account_path = _get_service_account_path()
+    if service_account_path and os.path.exists(service_account_path):
         creds = service_account.Credentials.from_service_account_file(
-            SERVICE_ACCOUNT_PATH,
+            service_account_path,
             scopes=SCOPES
         )
-    else:
-        raise ValueError(f"Service account file not found: {SERVICE_ACCOUNT_PATH}")
-
-    return build('slides', 'v1', credentials=creds)
+        print(f"✅ Using service account file: {service_account_path}")
+        return build('slides', 'v1', credentials=creds)
+    
+    # No authentication method available
+    error_msg = (
+        "❌ No authentication method available for Google Slides API.\n\n"
+        "Please set up one of the following:\n"
+        "1. OAuth 2.0 (recommended for local development):\n"
+        "   - Download OAuth client credentials from Google Cloud Console\n"
+        "   - Save as 'oauth_credentials.json' in project root\n"
+        "   - Run your code - it will open a browser for authorization\n"
+        "2. Application Default Credentials:\n"
+        "   - In GitHub Actions: Set up Workload Identity\n"
+        "   - Locally: Run `gcloud auth application-default login`\n"
+        "3. Service account JSON file:\n"
+        "   - Set GOOGLE_SERVICE_ACCOUNT_PATH environment variable\n"
+        "   - Or place service_account.json in the project root\n"
+        f"\nTried paths:\n"
+        f"  - oauth_credentials.json: {'✅ found' if Path(__file__).parent.parent.parent.parent / 'oauth_credentials.json' in Path(__file__).parent.parent.parent.parent.glob('oauth_credentials.json') else '❌ not found'}\n"
+        f"  - token.json: {'✅ found' if (Path(__file__).parent.parent.parent.parent / 'token.json').exists() else '❌ not found'}\n"
+        f"  - service account: {service_account_path}"
+    )
+    raise ValueError(error_msg)
 
 
 def get_presentation_content(presentation_id: str) -> str:
@@ -121,6 +238,11 @@ def get_presentation_content(presentation_id: str) -> str:
             "slide_count": len(slides_content)
         })
     except Exception as e:
+        error_msg = str(e)
+        if "insufficient authentication scopes" in error_msg.lower():
+            print(f"❌ Error: Insufficient authentication scopes for Google Slides API")
+            print(f"   Run this command to fix:")
+            print(f"   gcloud auth application-default login --scopes=https://www.googleapis.com/auth/presentations")
         print(f"Error getting presentation content: {e}")
         return ""
 
@@ -197,6 +319,7 @@ async def check_presentation_creation(llm_response: Any, expected_values: Any, o
 
     # Try to get the presentation info
     try:
+        breakpoint()
         title = get_presentation_title(presentation_id)
         content = get_presentation_content(presentation_id)
 
@@ -345,6 +468,7 @@ async def evaluate_faang_presentation(llm_response: Any, expected_values: Any, o
     Returns:
         Tuple of (success: bool, error_message: str)
     """
+    breakpoint()
     # Extract the actual response
     if hasattr(llm_response, 'result'):
         user_output_dict = llm_response.result
