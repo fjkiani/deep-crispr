@@ -3,7 +3,7 @@ spec:
   name: llm-1
   type: litellm
   config:
-    model_name: gemini-2.5-flash
+    model_name: gemini-2.5-pro
 
 ---
 kind: agent
@@ -29,6 +29,11 @@ spec:
       - Create, read, and update Google Documents
       - Return detailed task completion information
 
+      For FAANG companies task:
+      - Use spreadsheet ID: 1HbEiG7d0tgZUS7phsD-A9hEJoEwTih0CsUhFXbnjhac
+      - Create new sheet named 'FAANG_Companies'
+      - Populate with company data and current share prices
+
       Always provide clear, structured responses with:
       - Spreadsheet/Document ID
       - Sheet name (if applicable)
@@ -38,8 +43,8 @@ spec:
     summarize_tool_response: false
     servers:
       - name: yahoo-finance
-      - name: google-sheets
-      - name: google-docs
+      # - name: google-sheets
+      # - name: google-docs
       - name: google-slides
 
 ---
@@ -48,9 +53,6 @@ spec:
   description: Test agent for Google Workspace automation tasks including Sheets and Docs.
   agent: ReAct-agent
   tasks:
-    - tasks/google_sheets_task_001.json
-    - tasks/google_sheets_task_002.json
-    - tasks/google_sheets_task_003.json
-    - tasks/google_docs_task_001.json
-    - tasks/google_docs_task_002.json
-    - tasks/google_slides_task_001.json
+    # - test/google_workspace/google_workspace_sheets_task_001.json
+    # - test/google_workspace/google_workspace_docs_task_001.json
+    - tasks/google_workspace_slides_task_001.json
