@@ -319,7 +319,6 @@ async def check_presentation_creation(llm_response: Any, expected_values: Any, o
 
     # Try to get the presentation info
     try:
-        breakpoint()
         title = get_presentation_title(presentation_id)
         content = get_presentation_content(presentation_id)
 
@@ -468,7 +467,6 @@ async def evaluate_faang_presentation(llm_response: Any, expected_values: Any, o
     Returns:
         Tuple of (success: bool, error_message: str)
     """
-    breakpoint()
     # Extract the actual response
     if hasattr(llm_response, 'result'):
         user_output_dict = llm_response.result
