@@ -179,7 +179,6 @@ def get_presentation_content(presentation_id: str) -> str:
         service = get_slides_service()
         presentation = service.presentations().get(presentationId=presentation_id).execute()
         print('Got presentation content')
-        print(presentation)
         # Extract slides content
         slides_content = []
         for slide in presentation.get('slides', []):
@@ -231,7 +230,13 @@ def get_presentation_content(presentation_id: str) -> str:
                 slide_data['page_elements'].append(element_data)
 
             slides_content.append(slide_data)
-
+        print('Returning presentation content')
+        print(json.dumps({
+            "presentation_id": presentation_id,
+            "title": presentation.get('title', ''),
+            "slides": slides_content,
+            "slide_count": len(slides_content)
+        }))
         return json.dumps({
             "presentation_id": presentation_id,
             "title": presentation.get('title', ''),
