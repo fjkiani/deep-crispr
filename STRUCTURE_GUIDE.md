@@ -9,15 +9,7 @@ lbx_mcp_universe_template/
 │
 ├── 📄 Documentation Files (Read These!)
 │   ├── README.md                     ⭐ Start here - Complete tutorial
-│   ├── GETTING_STARTED.md            📚 Choose your learning path
-│   ├── QUICKSTART.md                 ⚡ 5-minute fast track
-│   ├── CONTRIBUTING.md               🤝 Contribution guidelines
-│   ├── WORKFLOW.md                   📊 Visual process guide
-│   ├── REFERENCE_EXAMPLE.md          🏆 Study the reference
 │   ├── STRUCTURE_GUIDE.md            📂 This file
-│   ├── SETUP_NOTES.md                🔧 Setup details
-│   ├── UV_SETUP.md                   📦 UV package manager guide
-│   └── README_UV_SYNC.md             🔄 UV sync process
 │
 ├── 🏗️ Domain Implementations (Your Work Goes Here!)
 │   └── domains/
@@ -253,26 +245,26 @@ from typing import Tuple
 async def your_evaluator(llm_response, *args, **kwargs) -> Tuple[bool, str]:
     """
     Evaluate if the agent's response is correct.
-    
+
     Args:
         llm_response: The agent's response
         args: Tuple containing (task_data, op_args)
         kwargs: Additional keyword arguments
-    
+
     Returns:
         Tuple of (passed: bool, reason: str)
     """
     _, values = args
     question = values.get('question')
     correct_answer = values.get('correct_answer')
-    
+
     # Extract response content
     response_text = str(llm_response).lower()
-    
+
     # Your evaluation logic here
     # Return (True, "reason") for pass
     # Return (False, "reason") for fail
-    
+
     if "expected_indicator" in response_text:
         return True, "Task completed successfully"
     else:
@@ -534,7 +526,7 @@ grep "@compare_func" domains/your_domain/evaluators/functions.py
    ```bash
    # Task files
    ls domains/your_domain/tasks/*.json | wc -l
-   
+
    # All files
    find domains/your_domain -type f | wc -l
    ```
