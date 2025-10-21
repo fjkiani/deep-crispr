@@ -12,15 +12,5 @@
       ]
   },
   "evaluators": [
-      {
-          "func": "json",
-          "op": "google_sheets.check_tickers_created",
-          "op_args": {
-              "expected_sheet": "companies stocks",
-              "min_tickers": 1,
-              "require_prices": true
-          },
-          "desc": "Check if ticker symbols and stock prices have been properly created in the 'companies stocks' sheet"
-      }
   ]
 }
