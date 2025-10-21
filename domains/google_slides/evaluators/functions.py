@@ -14,92 +14,16 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from lbx_cli.mcpuniverse.evaluator.functions import compare_func, FunctionResult
 
-# Constants
-SCOPES = [
-    'https://www.googleapis.com/auth/presentations.readonly',
-    'https://www.googleapis.com/auth/spreadsheets.readonly',
-    'https://www.googleapis.com/auth/documents.readonly',
-    'https://www.googleapis.com/auth/drive.readonly'
-]
+# Constants (same as server.py)
+SCOPES = ['https://www.googleapis.com/auth/presentations', 'https://www.googleapis.com/auth/drive']
 
-def _get_service_account_path():
-    """Get the service account path, checking multiple locations."""
-    # Check environment variable first
-    env_path = os.environ.get('SERVICE_ACCOUNT_PATH') or os.environ.get('GOOGLE_SERVICE_ACCOUNT_PATH')
-    if env_path and os.path.exists(env_path):
-        return env_path
+# Get project root (4 levels up from domains/google_slides/evaluators/functions.py)
+PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
 
-    # Check common filenames in current directory
-    for filename in ['google-service-account.json', 'service_account.json']:
-        if os.path.exists(filename):
-            return filename
-
-    # Check project root (go up from domains/google_slides/evaluators/)
-    project_root = Path(__file__).parent.parent.parent.parent
-    for filename in ['google-service-account.json', 'service_account.json']:
-        root_service_account = project_root / filename
-        if root_service_account.exists():
-            return str(root_service_account)
-
-    return None  # No service account file found
-
-
-def _get_oauth_credentials():
-    """
-    Get OAuth 2.0 credentials for Google APIs.
-    
-    This function handles the OAuth flow for user authentication:
-    1. Checks for existing token (token.json)
-    2. Refreshes token if expired
-    3. Runs OAuth flow if no valid token exists
-    
-    Returns:
-        Credentials object or None if OAuth credentials not available
-    """
-    # Check for token file (stores user's access and refresh tokens)
-    token_path = Path(__file__).parent.parent.parent.parent / 'token.json'
-    oauth_creds_path = Path(__file__).parent.parent.parent.parent / 'oauth_credentials.json'
-    
-    creds = None
-    
-    # Load existing token
-    if token_path.exists():
-        try:
-            creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
-        except Exception as e:
-            print(f"⚠️  Could not load token: {e}")
-    
-    # If no valid credentials, get new ones
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            # Refresh the token
-            try:
-                print("🔄 Refreshing OAuth token...")
-                creds.refresh(Request())
-                print("✅ Token refreshed")
-            except Exception as e:
-                print(f"⚠️  Could not refresh token: {e}")
-                creds = None
-        
-        # Run OAuth flow if needed
-        if not creds and oauth_creds_path.exists():
-            print("🔐 Starting OAuth authentication flow...")
-            print("   A browser window will open for you to authorize access.")
-            try:
-                flow = InstalledAppFlow.from_client_secrets_file(
-                    str(oauth_creds_path), SCOPES)
-                creds = flow.run_local_server(port=0)
-                print("✅ OAuth authentication successful!")
-                
-                # Save the credentials for next time
-                with open(token_path, 'w') as token:
-                    token.write(creds.to_json())
-                print(f"💾 Token saved to {token_path}")
-            except Exception as e:
-                print(f"❌ OAuth flow failed: {e}")
-                return None
-    
-    return creds
+# Environment variables for configuration (same as server.py)
+TOKEN_PATH = os.environ.get('TOKEN_PATH', str(PROJECT_ROOT / 'token.json'))
+CREDENTIALS_PATH = os.environ.get('CREDENTIALS_PATH', str(PROJECT_ROOT / 'credentials.json'))
+GOOGLE_SERVICE_ACCOUNT_PATH = os.environ.get('GOOGLE_SERVICE_ACCOUNT_PATH', str(PROJECT_ROOT / 'service_account.json'))
 
 
 def get_slides_service():
@@ -107,9 +31,14 @@ def get_slides_service():
     Get authenticated Google Slides service.
     
     Supports multiple authentication methods in order of preference:
-    1. OAuth 2.0 (user credentials) - best for local development
+    1. Service account JSON file - best for automation and CI/CD
     2. Application Default Credentials (ADC) - includes Workload Identity in GCP/GitHub Actions
-    3. Service account JSON file (for automation)
+    3. OAuth 2.0 (user credentials) - fallback for local development
+    
+    Uses environment variables (same as server.py):
+    - GOOGLE_SERVICE_ACCOUNT_PATH: Path to service account JSON
+    - CREDENTIALS_PATH: Path to OAuth client credentials
+    - TOKEN_PATH: Path to OAuth token cache
     
     Returns:
         Google Slides API service object
@@ -119,48 +48,94 @@ def get_slides_service():
     """
     creds = None
     
-    # Method 1: Try OAuth credentials first (best for local dev)
-    creds = _get_oauth_credentials()
-    if creds:
-        print("✅ Using OAuth 2.0 credentials")
-        return build('slides', 'v1', credentials=creds)
+    # Method 1: Try service account file first (PRIMARY - best for CI/CD and automation)
+    if os.path.exists(GOOGLE_SERVICE_ACCOUNT_PATH):
+        try:
+            creds = service_account.Credentials.from_service_account_file(
+                GOOGLE_SERVICE_ACCOUNT_PATH,
+                scopes=SCOPES
+            )
+            print(f"✅ Using service account authentication: {GOOGLE_SERVICE_ACCOUNT_PATH}")
+            return build('slides', 'v1', credentials=creds)
+        except Exception as e:
+            print(f"⚠️  Service account authentication failed: {e}")
+            print("   Falling back to other methods...")
     
-    # Method 2: Try Application Default Credentials (for CI/CD)
+    # Method 2: Try Application Default Credentials (for CI/CD with Workload Identity)
     try:
         creds, project = google.auth.default(scopes=SCOPES)
         print(f"✅ Using Application Default Credentials (project: {project})")
         return build('slides', 'v1', credentials=creds)
     except google.auth.exceptions.DefaultCredentialsError:
         print("⚠️  No Application Default Credentials found")
+    except Exception as e:
+        print(f"⚠️  ADC failed: {e}")
     
-    # Method 3: Fallback to service account JSON file
-    service_account_path = _get_service_account_path()
-    if service_account_path and os.path.exists(service_account_path):
-        creds = service_account.Credentials.from_service_account_file(
-            service_account_path,
-            scopes=SCOPES
-        )
-        print(f"✅ Using service account file: {service_account_path}")
-        return build('slides', 'v1', credentials=creds)
+    # Method 3: Fallback to OAuth flow (for local development)
+    if os.path.exists(CREDENTIALS_PATH):
+        try:
+            print("🔐 Using OAuth authentication flow...")
+            
+            # Load existing token
+            if os.path.exists(TOKEN_PATH):
+                try:
+                    creds = Credentials.from_authorized_user_file(TOKEN_PATH, SCOPES)
+                except Exception as e:
+                    print(f"⚠️  Could not load token: {e}")
+            
+            # If no valid credentials, get new ones
+            if not creds or not creds.valid:
+                if creds and creds.expired and creds.refresh_token:
+                    # Refresh the token
+                    try:
+                        print("🔄 Refreshing OAuth token...")
+                        creds.refresh(Request())
+                        print("✅ Token refreshed")
+                    except Exception as e:
+                        print(f"⚠️  Could not refresh token: {e}")
+                        creds = None
+                
+                # Run OAuth flow if needed
+                if not creds:
+                    print("   A browser window will open for you to authorize access.")
+                    try:
+                        flow = InstalledAppFlow.from_client_secrets_file(CREDENTIALS_PATH, SCOPES)
+                        creds = flow.run_local_server(port=0)
+                        print("✅ OAuth authentication successful!")
+                        
+                        # Save the credentials for next time
+                        with open(TOKEN_PATH, 'w') as token:
+                            token.write(creds.to_json())
+                        print(f"💾 Token saved to {TOKEN_PATH}")
+                    except Exception as e:
+                        print(f"❌ OAuth flow failed: {e}")
+                        creds = None
+            
+            if creds:
+                print(f"✅ Using OAuth 2.0 credentials")
+                return build('slides', 'v1', credentials=creds)
+        except Exception as e:
+            print(f"⚠️  OAuth authentication failed: {e}")
     
     # No authentication method available
     error_msg = (
         "❌ No authentication method available for Google Slides API.\n\n"
-        "Please set up one of the following:\n"
-        "1. OAuth 2.0 (recommended for local development):\n"
-        "   - Download OAuth client credentials from Google Cloud Console\n"
-        "   - Save as 'oauth_credentials.json' in project root\n"
-        "   - Run your code - it will open a browser for authorization\n"
+        "Please set up one of the following:\n\n"
+        "1. Service account (RECOMMENDED for CI/CD):\n"
+        f"   - Set GOOGLE_SERVICE_ACCOUNT_PATH={GOOGLE_SERVICE_ACCOUNT_PATH}\n"
+        f"   - File exists: {os.path.exists(GOOGLE_SERVICE_ACCOUNT_PATH)}\n\n"
         "2. Application Default Credentials:\n"
-        "   - In GitHub Actions: Set up Workload Identity\n"
-        "   - Locally: Run `gcloud auth application-default login`\n"
-        "3. Service account JSON file:\n"
-        "   - Set GOOGLE_SERVICE_ACCOUNT_PATH environment variable\n"
-        "   - Or place service_account.json in the project root\n"
-        f"\nTried paths:\n"
-        f"  - oauth_credentials.json: {'✅ found' if Path(__file__).parent.parent.parent.parent / 'oauth_credentials.json' in Path(__file__).parent.parent.parent.parent.glob('oauth_credentials.json') else '❌ not found'}\n"
-        f"  - token.json: {'✅ found' if (Path(__file__).parent.parent.parent.parent / 'token.json').exists() else '❌ not found'}\n"
-        f"  - service account: {service_account_path}"
+        "   - In GitHub Actions: Use google-github-actions/auth@v2\n"
+        "   - Locally: Run `gcloud auth application-default login`\n\n"
+        "3. OAuth 2.0 (for local development):\n"
+        f"   - Set CREDENTIALS_PATH={CREDENTIALS_PATH}\n"
+        f"   - File exists: {os.path.exists(CREDENTIALS_PATH)}\n"
+        f"   - Token path: {TOKEN_PATH}\n"
+        f"   - Token exists: {os.path.exists(TOKEN_PATH)}\n\n"
+        "Environment variables:\n"
+        f"  GOOGLE_SERVICE_ACCOUNT_PATH={GOOGLE_SERVICE_ACCOUNT_PATH}\n"
+        f"  CREDENTIALS_PATH={CREDENTIALS_PATH}\n"
+        f"  TOKEN_PATH={TOKEN_PATH}"
     )
     raise ValueError(error_msg)
 
