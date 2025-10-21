@@ -43,8 +43,8 @@ spec:
     summarize_tool_response: false
     servers:
       - name: yahoo-finance
-      # - name: google-sheets
-      # - name: google-docs
+      - name: google-sheets
+      - name: google-docs
       - name: google-slides
 
 ---
@@ -53,6 +53,9 @@ spec:
   description: Test agent for Google Workspace automation tasks including Sheets and Docs.
   agent: ReAct-agent
   tasks:
-    # - test/google_workspace/google_workspace_sheets_task_001.json
-    # - test/google_workspace/google_workspace_docs_task_001.json
+    - tasks/google_workspace_sheets_task_001.json
+    - tasks/google_workspace_sheets_task_002.json
+    - tasks/google_workspace_sheets_task_003.json
+    - tasks/google_workspace_docs_task_001.json
+    - tasks/google_workspace_docs_task_002.json
     - tasks/google_workspace_slides_task_001.json

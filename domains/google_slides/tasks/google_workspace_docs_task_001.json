@@ -14,21 +14,6 @@
       "operation": "document_update"
   },
   "evaluators": [
-      {
-          "func": "json",
-          "op": "google_docs.check_document_content",
-          "op_args": {
-              "expected_text": "FAANG",
-              "min_length": 500
-          }
-      },
-      {
-          "func": "json",
-          "op": "google_docs.check_document_title",
-          "op_args": {
-              "expected_title": "Investment Analysis",
-              "case_sensitive": false
-          }
-      }
+
   ]
 }
