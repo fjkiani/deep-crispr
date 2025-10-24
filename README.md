@@ -50,7 +50,13 @@ uv run alignerr_mcp create-domain --name {your-domain}
 
 Edit the generated files to implement your domain logic. Refer to the [STRUCTURE_GUIDE.md](STRUCTURE_GUIDE.md) to learn about the files and contents formats.
 
-**Important**: Follow the exact format and structure of existing domains in the `domains/` directory. Consistency is required for automated validation.
+**⚠️ Critical**: You **must** follow the exact structure and format of existing domains in the `domains/` directory. Review reference implementations thoroughly and replicate their:
+- File structure and naming conventions
+- JSON schema and field formats  
+- Evaluator implementation patterns
+- Documentation style
+
+Deviations from the established structure will cause validation failures.
 
 ### 3. Test locally
 
