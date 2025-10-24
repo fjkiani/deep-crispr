@@ -50,6 +50,8 @@ uv run alignerr_mcp create-domain --name {your-domain}
 
 Edit the generated files to implement your domain logic. Refer to the [STRUCTURE_GUIDE.md](STRUCTURE_GUIDE.md) to learn about the files and contents formats.
 
+**Important**: Follow the exact format and structure of existing domains in the `domains/` directory. Consistency is required for automated validation.
+
 ### 3. Test locally
 
 ```bash
@@ -65,6 +67,8 @@ uv run alignerr_mcp validate --domain {your-domain} --model claude-3-5-sonnet-20
 
 ### 4. Create a Pull Request
 
+**Fork the repository first**, then:
+
 ```bash
 # Create feature branch
 git checkout -b domains/{your-domain}/v1
@@ -73,11 +77,13 @@ git checkout -b domains/{your-domain}/v1
 git add domains/{your-domain}/
 git commit -m "Add {your-domain} domain with variation_1"
 
-# Push and create PR
+# Push to your fork
 git push origin domains/{your-domain}/v1
 
-# then you can follow the link in the result output and create github PR.
+# Create a PR from your fork to the main repository
 ```
+
+**Automated Evaluation**: Once you create a PR, the evaluator will automatically run and post an HTML report as a comment. The same comment will be updated every time you push changes to your PR branch.
 
 ### Key Principle
 
