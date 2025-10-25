@@ -140,3 +140,14 @@ git submodule update --init --recursive
 # Then reinstall
 uv sync
 ```
+
+**Problem**: Failures to install MCP Servers
+
+**Solution**:
+```bash
+# Install required servers
+uv run alignerr_mcp servers install google_search
+
+# Install server in uv environment (in case the above does not work)
+uv pip install -e "<path to lbx_mcp_universe_mcp_servers_mothership>/servers/<server name>"
+```
