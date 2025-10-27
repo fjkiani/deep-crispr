@@ -1,0 +1,19 @@
+{
+    "category": "operations",
+    "kind": "task",
+    "question": "Process payroll for staff",
+
+    "input": {},
+    "output_format": {
+        "answer": "[payroll_processed]"
+    },
+    "use_specified_server": true,
+    "required_mcp_servers": ["healthcare_server"],
+    "evaluators": [
+        {
+            "func": "raw",
+            "op": "=",
+            "value": {"status": "payroll_processed"}
+        }
+    ]
+}

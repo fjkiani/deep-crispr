@@ -1,0 +1,21 @@
+{
+    "category": "operations",
+    "kind": "task",
+    "question": "Complete visit with visit ID 2001",
+    "input_format": {
+        
+        "visit_id": 2001
+    },
+    "output_format": {
+        "answer": "[visit_completed]"
+    },
+    "use_specified_server": true,
+    "required_mcp_servers": ["healthcare_server"],
+    "evaluators": [
+        {
+            "func": "raw",
+            "op": "=",
+            "value": {"status": "visit_completed"}
+        }
+    ]
+}

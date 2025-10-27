@@ -1,0 +1,21 @@
+{
+    "category": "operations",
+    "kind": "task",
+    "question": "Manage timesheet for staff 12",
+
+    "input_format": {
+        "staff_id": "12"
+    },
+    "output_format": {
+        "answer": "[timesheet_submitted]"
+    },
+    "use_specified_server": true,
+    "required_mcp_servers": ["healthcare_server"],
+    "evaluators": [
+        {
+            "func": "raw",
+            "op": "=",
+            "value": {"status": "timesheet_submitted"}
+        }
+    ]
+}
