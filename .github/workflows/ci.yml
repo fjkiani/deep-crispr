@@ -62,23 +62,36 @@ permissions:
   id-token: write
 
 jobs:
-  # Trigger centralized evaluation pipeline
-  # All validation and evaluation logic lives in lbx_mcp_universe_evaluation_pipeline repo
-  # This workflow just triggers it and handles the results
-  #
-  # Note: Only GH_ACCESS_TOKEN_WORKFLOW is passed from template repo
-  # API keys (OPENAI_API_KEY, SERP_API_KEY, etc.) are configured in the evaluation pipeline repo
-  trigger-evaluation:
+  # Lint domain structure before expensive evaluation
+  lint-domain:
     runs-on: ubuntu-latest
     if: |
       github.actor != 'github-actions[bot]' && 
       !contains(github.event.pull_request.title || '', '[skip ci]') &&
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true)
+    outputs:
+      domain: ${{ steps.detect_domain.outputs.domain }}
     steps:
-      - name: Checkout code to detect domain
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2  # Need at least 2 commits to detect changes
+          fetch-depth: 2
+          submodules: recursive  # Need CLI submodule for linter
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+      
+      - name: Install dependencies
+        run: |
+          echo "📦 Installing CLI and dependencies..."
+          uv sync
       
       - name: Detect domain from changes
         id: detect_domain
@@ -102,9 +115,52 @@ jobs:
           
           echo "domain=$DOMAIN" >> $GITHUB_OUTPUT
       
-      - name: Trigger evaluation in mothership
+      - name: Lint domain structure
         run: |
           DOMAIN="${{ steps.detect_domain.outputs.domain }}"
+          
+          if [ -z "$DOMAIN" ]; then
+            echo "⚠️ No domain detected - skipping linting"
+            echo "This is normal if changes don't touch domains/ folder"
+            exit 0
+          fi
+          
+          echo "🔍 Linting domain: $DOMAIN"
+          
+          uv run alignerr_mcp lint-domain --domain "$DOMAIN" || {
+            echo ""
+            echo "❌ Domain structure validation failed!"
+            echo ""
+            echo "Please fix the errors above before pushing."
+            echo "Common issues:"
+            echo "  - Missing required fields in task JSON files"
+            echo "  - config.yaml must define at least 2 LLMs"
+            echo "  - If task has mcp_servers, use_specified_server must be true"
+            echo "  - If use_specified_server is false, agent must have servers in config"
+            echo ""
+            echo "Run locally to debug: uv run alignerr_mcp lint-domain --domain $DOMAIN"
+            exit 1
+          }
+          
+          echo "✅ Domain structure is valid!"
+
+  # Trigger centralized evaluation pipeline
+  # All validation and evaluation logic lives in lbx_mcp_universe_evaluation_pipeline repo
+  # This workflow just triggers it and handles the results
+  #
+  # Note: Only GH_ACCESS_TOKEN_WORKFLOW is passed from template repo
+  # API keys (OPENAI_API_KEY, SERP_API_KEY, etc.) are configured in the evaluation pipeline repo
+  trigger-evaluation:
+    needs: lint-domain  # Only run if linting passes
+    runs-on: ubuntu-latest
+    if: |
+      github.actor != 'github-actions[bot]' && 
+      !contains(github.event.pull_request.title || '', '[skip ci]') &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true)
+    steps:
+      - name: Trigger evaluation in mothership
+        run: |
+          DOMAIN="${{ needs.lint-domain.outputs.domain }}"
           
           echo "🔔 Triggering evaluation in mothership repo..."
           echo "Source repo: ${{ github.repository }}"
@@ -122,7 +178,7 @@ jobs:
                 "source_repo": "${{ github.repository }}",
                 "source_ref": "${{ github.head_ref || github.ref_name }}",
                 "pr_number": "${{ github.event.pull_request.number || 0 }}",
-                "domain": "${{ steps.detect_domain.outputs.domain }}",
+                "domain": "${{ needs.lint-domain.outputs.domain }}",
                 "skip_validation": ${{ inputs.skip_validation || false }},
                 "run_agent": ${{ inputs.run_agent || false }},
                 "pilot_mode": ${{ inputs.pilot_mode || false }},

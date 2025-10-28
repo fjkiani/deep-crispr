@@ -58,7 +58,37 @@ Edit the generated files to implement your domain logic. Refer to the [STRUCTURE
 
 Deviations from the established structure will cause validation failures.
 
-### 3. Test locally
+#### Required Fields Checklist
+
+**config.yaml must have:**
+- ✅ At least 2 LLM definitions (`kind: llm`)
+- ✅ At least 1 agent definition (`kind: agent`)
+- ✅ At least 1 benchmark definition (`kind: benchmark`)
+
+**Each task JSON file must have:**
+- ✅ `category` (string)
+- ✅ `question` (string)
+- ✅ `use_specified_server` (boolean)
+- ✅ `mcp_servers` (non-empty array with `name` field)
+- ✅ `output_format` (object)
+- ✅ `evaluators` (non-empty array with `func` and `op` fields)
+
+### 3. Lint domain structure
+
+Before running evaluations, verify your domain structure:
+
+```bash
+# Lint domain to check required fields
+uv run alignerr_mcp lint-domain --domain {your-domain}
+```
+
+This will check for:
+- Missing required files or directories
+- Incorrect config.yaml structure
+- Missing or invalid fields in tasks
+- Undefined evaluator functions
+
+### 4. Test locally
 
 ```bash
 # Validate domain
@@ -71,7 +101,7 @@ uv run alignerr_mcp validate --domain {your-domain} --runs 3
 uv run alignerr_mcp validate --domain {your-domain} --model claude-3-5-sonnet-20241022 --parallel 8
 ```
 
-### 4. Create a Pull Request
+### 5. Create a Pull Request
 
 **Fork the repository first**, then:
 

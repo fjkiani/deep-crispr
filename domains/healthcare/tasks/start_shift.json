@@ -12,7 +12,11 @@
         "answer": "[shift_started]"
     },
     "use_specified_server": true,
-    "required_mcp_servers": ["healthcare_server"],
+    "mcp_servers": [
+        {
+            "name": "healthcare_server"
+        }
+    ],
     "evaluators": [
         {
             "func": "raw",
