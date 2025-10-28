@@ -77,6 +77,7 @@ jobs:
         with:
           fetch-depth: 2
           submodules: recursive  # Need CLI submodule for linter
+          token: ${{ secrets.GH_ACCESS_TOKEN_WORKFLOW }}  # Need token for private submodules
       
       - name: Set up Python
         uses: actions/setup-python@v5
