@@ -73,7 +73,10 @@ jobs:
           git checkout ${{ inputs.branch || 'main' }}
 
       - name: Sync domains folder
+        id: sync-domains
         run: |
+          mkdir -p mothership/domains
+
           if [ "${{ steps.sync-scope.outputs.mode }}" = "single" ]; then
             DOMAIN="${{ steps.sync-scope.outputs.domain }}"
             echo "📁 Syncing single domain: $DOMAIN"
@@ -84,20 +87,38 @@ jobs:
               exit 1
             fi
 
-            # Remove old domain in mothership and copy new one
-            rm -rf mothership/domains/$DOMAIN
-            mkdir -p mothership/domains
+            # Copy domain (overwrites if exists, but doesn't delete other domains)
             cp -r domains/$DOMAIN mothership/domains/
+
+            # Save synced domain to output
+            echo "domains=$DOMAIN" >> $GITHUB_OUTPUT
 
             echo "✅ Synced domain: $DOMAIN"
           else
-            echo "📁 Syncing all domains"
+            echo "📁 Syncing all domains from template repo"
 
-            # Sync entire domains folder
-            rm -rf mothership/domains
-            cp -r domains mothership/
+            # Track which domains were synced
+            SYNCED_DOMAINS=""
 
-            echo "✅ Synced all domains"
+            # Only sync domains that exist in the template repo
+            # This preserves domains in mothership that don't exist in template repo
+            for domain_dir in domains/*/; do
+              if [ -d "$domain_dir" ]; then
+                domain_name=$(basename "$domain_dir")
+                echo "📦 Syncing domain: $domain_name"
+                cp -r "$domain_dir" mothership/domains/
+                if [ -z "$SYNCED_DOMAINS" ]; then
+                  SYNCED_DOMAINS="$domain_name"
+                else
+                  SYNCED_DOMAINS="$SYNCED_DOMAINS $domain_name"
+                fi
+              fi
+            done
+
+            # Save synced domains to output
+            echo "domains=$SYNCED_DOMAINS" >> $GITHUB_OUTPUT
+
+            echo "✅ Synced all domains from template repo"
           fi
 
       - name: Sync supporting tools and base files
@@ -160,12 +181,25 @@ jobs:
           git config user.name "Domain Sync Bot"
           git config user.email "bot@lbx-mcp.ai"
 
-          # Stage all changes (including untracked files)
-          git add .
+          # Stage only the files that were synced (not deletions)
+          # Use the list of synced domains from the sync step
+          SYNCED_DOMAINS="${{ steps.sync-domains.outputs.domains }}"
 
-          # Check if there are any changes (tracked, staged, or untracked)
-          # git status --porcelain outputs nothing if there are no changes
-          if [ -z "$(git status --porcelain)" ]; then
+          # Stage each synced domain individually
+          for domain in $SYNCED_DOMAINS; do
+            if [ -d "domains/$domain" ]; then
+              echo "📦 Staging domain: $domain"
+              git add "domains/$domain/" 2>/dev/null || true
+            fi
+          done
+
+          # Stage supporting files (only if they exist)
+          git add domains/__init__.py domains/base.py 2>/dev/null || true
+          git add lbx_mcp_universe_cli/ lbx_mcp_universe_mcp_servers_mothership/ 2>/dev/null || true
+          git add .gitmodules pyproject.toml 2>/dev/null || true
+
+          # Check if there are any staged changes
+          if [ -z "$(git diff --cached --name-only)" ]; then
             echo "ℹ️ No changes to sync"
             echo "has_changes=false" >> $GITHUB_ENV
           else
@@ -176,13 +210,13 @@ jobs:
               if [ "${{ steps.sync-scope.outputs.mode }}" = "single" ]; then
                 COMMIT_MSG="Sync domain '${{ steps.sync-scope.outputs.domain }}' from PR #${{ github.event.pull_request.number }}"
               else
-                COMMIT_MSG="Sync all domains from PR #${{ github.event.pull_request.number }}"
+                COMMIT_MSG="Sync domains from PR #${{ github.event.pull_request.number }}"
               fi
             else
               if [ "${{ steps.sync-scope.outputs.mode }}" = "single" ]; then
                 COMMIT_MSG="Manual sync of domain '${{ steps.sync-scope.outputs.domain }}' [workflow_dispatch]"
               else
-                COMMIT_MSG="Manual sync of all domains [workflow_dispatch]"
+                COMMIT_MSG="Manual sync of domains [workflow_dispatch]"
               fi
             fi
 
