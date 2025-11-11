@@ -66,3 +66,5 @@ All evaluators use two error types:
 
 This separation helps debugging: parse errors = fix server, validation errors = improve prompt/agent.
 
+
+

@@ -13,3 +13,5 @@ class ErrorType(Enum):
     PARSE_ERROR = "parse_error"  # JSON parsing, data structure issues
     VALIDATION_ERROR = "validation_error"  # Business logic, LLM performance
 
+
+
