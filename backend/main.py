@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.routers import servers, sprint, tasks, central, healthcare_demo, auth, users, patients, appointments, dashboard, video, video_consultations
 from api.routers.healthcare_agent import router as agent_router
 from api.routers.identity_agent import router as identity_router
+from api.routers.certification import router as certification_router
 from database.session import init_db
 
 app = FastAPI(
@@ -44,6 +45,7 @@ app.include_router(video.router)
 app.include_router(video_consultations.router)
 app.include_router(agent_router)    # Healthcare AI Agent (psychiatric + dental)
 app.include_router(identity_router) # Identity Agent (MFA, RBAC, Compliance)
+app.include_router(certification_router)  # Agent Governance Engine (UL for AI)
 
 
 @app.get("/")
