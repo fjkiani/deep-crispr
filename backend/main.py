@@ -21,10 +21,15 @@ app = FastAPI(
 async def startup_event():
     init_db()
 
-# CORS — allow all origins for production Vercel frontend and local dev
+# CORS — allow specific origins for production Vercel frontend and local dev
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "https://clear-mind-life.vercel.app",
+        "https://zeta-saas-frontend.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
