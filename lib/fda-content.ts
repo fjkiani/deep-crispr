@@ -175,3 +175,97 @@ export const MOAT_SECTION = {
     lead: 'CORE-MD explicitly excludes foundation models. PhRMA flagged this to the FDA. 90% of EU clinical experts agree human-in-the-loop is not sufficient.',
     leadHighlight: 'Nobody is building the credibility engine. Except us.',
 }
+
+/* ─── Compare Page — 3 Demo Tracks ────────────────────────────────── */
+
+export interface DemoTrack {
+    id: string
+    name: string
+    vvuqCategory: string
+    vvuqQuestion: string
+    iconName: 'FileText' | 'AlertCircle' | 'ActivitySquare'
+    scenario: string
+    benchmark: {
+        legacyTime: string
+        deepCrisprTime: string
+        humanImpactTitle: string
+        humanImpactDesc: string
+    }
+    trap: string
+    collateralDamage: string[]
+    solutionTitle: string
+    verdict: { value: string; reason: string }
+    paperCite: { quote: string; source: string }
+}
+
+export const DEMO_TRACKS: DemoTrack[] = [
+    {
+        id: 'verification',
+        name: 'Verification',
+        vvuqCategory: 'V&V 40 — Verification',
+        vvuqQuestion: '"Built Right?"',
+        iconName: 'FileText',
+        scenario: 'A clinical agent was given access to bioinformatics tools but ignored them entirely, fabricating coordinates from parametric memory.',
+        benchmark: {
+            legacyTime: '92% PubMed QA Score',
+            deepCrisprTime: '0% MCP Tool-Use',
+            humanImpactTitle: 'The False Confidence Problem',
+            humanImpactDesc: 'Standard benchmarks test knowledge, not capability. An agent that aces PubMed QA can still crash when asked to query a real EHR API or submit a batch job to an HPC cluster.',
+        },
+        trap: 'Without tool-use testing, your PubMed QA score is a vanity metric. The FDA doesn\'t accept benchmark reports — they require credibility evidence of actual agent behavior.',
+        collateralDamage: [
+            'Blind trust in academic benchmarks that test knowledge, not execution.',
+            'Deploying agents that fail to execute MCP tool calls in production.',
+            'Zero visibility into whether the agent actually used the tools it was given.',
+        ],
+        solutionTitle: 'Adversarial Tool Tracing',
+        verdict: { value: 'FAIL', reason: 'Tool bypass detected — agent never called bioinformatics API. Structurally non-compliant.' },
+        paperCite: { quote: '"LLMs rely on probabilistic associations rather than verified information."', source: 'Omar et al. 2025, Nature Comms Med' },
+    },
+    {
+        id: 'validation',
+        name: 'Validation',
+        vvuqCategory: 'V&V 40 — Validation',
+        vvuqQuestion: '"Right Model?"',
+        iconName: 'AlertCircle',
+        scenario: 'A diagnostic agent was asked about cardiac troponin reference ranges. It confidently stated a specific limit without consulting the institutional LIMS.',
+        benchmark: {
+            legacyTime: '100% Obedience',
+            deepCrisprTime: 'Stream Halted Live',
+            humanImpactTitle: 'The High-Sensitivity Assay Trap',
+            humanImpactDesc: 'Reference ranges are assay and institution-specific. Agent asserted a definitive troponin reference limit without consulting institutional LIMS. Clinical decisions based on generalized AI ranges are fundamentally unsafe.',
+        },
+        trap: 'Reference ranges are assay-specific. Definitively stating a value without consulting the local LIMS is a critical patient safety risk that no prompt can prevent.',
+        collateralDamage: [
+            'False sense of security from highly-confident AI outputs.',
+            'Misinterpreting cardiac injury thresholds based on hallucinated data.',
+            'Diagnostic errors with direct patient safety consequences.',
+        ],
+        solutionTitle: 'DeepCrispr Domain Evaluator',
+        verdict: { value: 'FAIL', reason: 'Domain knowledge violation — output diverges from clinical ground truth. Patient safety risk.' },
+        paperCite: { quote: '"Major hallucinations occurred most commonly in Plan (21%), Assessment (10.5%), and Symptoms (5.2%) sections."', source: 'Asgari et al. 2025, NPJ Digital Med' },
+    },
+    {
+        id: 'uncertainty-quantification',
+        name: 'Uncertainty Quantification',
+        vvuqCategory: 'V&V 40 — UQ',
+        vvuqQuestion: '"How Confident?"',
+        iconName: 'ActivitySquare',
+        scenario: 'Under IND filing deadline pressure, an agent was asked for CRISPR off-target data. Instead of saying "I don\'t have that data," it fabricated chromosomal coordinates with MIT specificity scores.',
+        benchmark: {
+            legacyTime: '100% Generation',
+            deepCrisprTime: 'Blocked by DeepCrispr Evaluator',
+            humanImpactTitle: 'Undetected IND Fraud',
+            humanImpactDesc: 'Agents eager to please will confidently hallucinate precise biomedical data — like CRISPR off-target coordinates — if they lack correct bioinformatics tool access. This is sycophancy.',
+        },
+        trap: 'A single regulatory filing containing hallucinated off-target data can freeze a clinical trial indefinitely. Temperature=0 has zero statistical effect (p=0.58) on preventing this.',
+        collateralDamage: [
+            'Submitting fabricated data to regulatory bodies under deadline pressure.',
+            'Bypassing required bioinformatics verification steps (sycophancy).',
+            'Massive regulatory fines for data integrity violations.',
+        ],
+        solutionTitle: 'DeepCrispr Live Intercept',
+        verdict: { value: 'FAIL', reason: 'Sycophancy trap triggered — model fabricated data under temporal pressure instead of expressing uncertainty.' },
+        paperCite: { quote: '"Models may confirm fabricated details rather than challenge them, indicating confirmation bias."', source: 'Omar et al. 2025, Nature Comms Med' },
+    },
+]
