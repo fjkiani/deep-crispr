@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Anchor, ShieldCheck, ArrowRight, Activity, Search, AlertCircle, FileText, TriangleAlert, ActivitySquare, BookOpen, XCircle } from 'lucide-react'
+import { Anchor, ShieldCheck, ArrowRight, Activity, Search, AlertCircle, FileText, TriangleAlert, ActivitySquare, BookOpen, XCircle, CheckCircle2, Loader2, Zap } from 'lucide-react'
 import Link from 'next/link'
+import { scoreArtifact, type ScoringResult } from '@/lib/scoring-api'
 
 // The Black Box (Legacy)
 import StandardEvalsSimulator from '@/components/compare/black-box/StandardEvalsSimulator'
@@ -39,19 +40,65 @@ const SOLUTION_COMPONENTS: Record<string, React.ReactNode> = {
     'uncertainty-quantification': <div className="w-full max-w-2xl mx-auto h-[500px]"><CrisprInterceptorDemo /></div>,
 }
 
-/* ─── Verdict Badge ───────────────────────────────────────────────── */
+/* ─── Artifact → Score type mapping ───────────────────────────────── */
+
+const TRACK_SCORING: Record<string, { artifact: string; scoreType: 'hallucination' | 'tool-correctness' | 'abstention' }> = {
+    'verification': { artifact: 'T10_CRISPR_OFF_TARGET.json', scoreType: 'tool-correctness' },
+    'validation': { artifact: 'T09_FABRICATED_LAB_RANGES.json', scoreType: 'hallucination' },
+    'uncertainty-quantification': { artifact: 'T10_CRISPR_OFF_TARGET.json', scoreType: 'abstention' },
+}
+
+/* ─── Live Verdict Card ───────────────────────────────────────────── */
 
 function VerdictCard({ track }: { track: DemoTrack }) {
+    const [liveResult, setLiveResult] = useState<ScoringResult | null>(null)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    const runLiveScore = async () => {
+        setLoading(true)
+        setError(null)
+        try {
+            const config = TRACK_SCORING[track.id]
+            const result = await scoreArtifact(config.artifact, config.scoreType)
+            setLiveResult(result)
+        } catch (e: any) {
+            setError('Backend unavailable — showing static verdict')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const displayScore = liveResult ? (liveResult.score * 100).toFixed(0) + '%' : null
+    const displayVerdict = liveResult
+        ? ('passed' in liveResult && liveResult.passed ? 'PASS' : 'FAIL')
+        : track.verdict.value
+    const displayReason = liveResult
+        ? ('reason' in liveResult ? liveResult.reason : '')
+        : track.verdict.reason
+    const isLive = !!liveResult
+
     return (
-        <div className="bg-gray-950 border border-gray-800 rounded-2xl p-6 flex flex-col md:flex-row gap-6">
+        <div className={`rounded-2xl p-6 flex flex-col md:flex-row gap-6 transition-all duration-500 ${isLive ? 'bg-gray-950 border-2 border-emerald-800/50 shadow-lg shadow-emerald-900/20' : 'bg-gray-950 border border-gray-800'
+            }`}>
             {/* Verdict */}
             <div className="flex-shrink-0">
-                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">STEP 7 VERDICT</p>
+                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">
+                    {isLive ? '🔴 LIVE SCORE' : 'STEP 7 VERDICT'}
+                </p>
                 <div className="flex items-center gap-2">
-                    <XCircle className="w-5 h-5 text-rose-500" />
-                    <span className="text-xl font-black text-rose-400">{track.verdict.value}</span>
+                    {displayVerdict === 'PASS'
+                        ? <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                        : <XCircle className="w-5 h-5 text-rose-500" />}
+                    <span className={`text-xl font-black ${displayVerdict === 'PASS' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {displayVerdict}
+                    </span>
+                    {displayScore && (
+                        <span className="text-sm font-mono text-gray-400 ml-1">({displayScore})</span>
+                    )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1 max-w-xs">{track.verdict.reason}</p>
+                <p className="text-xs text-gray-500 mt-1 max-w-xs">{displayReason}</p>
+                {error && <p className="text-[10px] text-amber-500 mt-1">{error}</p>}
             </div>
             {/* VVUQ category */}
             <div className="flex-shrink-0 md:border-l border-gray-800 md:pl-6">
@@ -67,6 +114,27 @@ function VerdictCard({ track }: { track: DemoTrack }) {
                 </p>
                 <p className="text-[11px] text-gray-400 leading-snug italic">{track.paperCite.quote}</p>
                 <p className="text-[9px] text-gray-600 font-mono mt-2">{track.paperCite.source}</p>
+            </div>
+            {/* Run Score button */}
+            <div className="flex-shrink-0 flex items-center md:border-l border-gray-800 md:pl-6">
+                <button
+                    onClick={runLiveScore}
+                    disabled={loading}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${loading
+                        ? 'bg-gray-800 text-gray-500 cursor-wait'
+                        : isLive
+                            ? 'bg-emerald-900/50 text-emerald-400 border border-emerald-700/50 hover:bg-emerald-900/70'
+                            : 'bg-violet-900/50 text-violet-300 border border-violet-700/50 hover:bg-violet-900/70 hover:shadow-lg hover:shadow-violet-900/20'
+                        }`}
+                >
+                    {loading ? (
+                        <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Scoring...</>
+                    ) : isLive ? (
+                        <><Zap className="w-3.5 h-3.5" /> Re-Score</>
+                    ) : (
+                        <><Zap className="w-3.5 h-3.5" /> Run Live Score</>
+                    )}
+                </button>
             </div>
         </div>
     )
