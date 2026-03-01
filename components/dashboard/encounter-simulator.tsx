@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Video, Mic, Edit3, ShieldAlert, CheckCircle2, Search, Zap, Activity } from 'lucide-react'
 
 type TranscriptLine = { speaker: 'Doctor' | 'Patient'; text: string; time: number; highlight?: boolean; isKeyword?: boolean }
@@ -42,7 +41,6 @@ export default function EncounterSimulator() {
         if (callActive && currentLineIndex < fullConversation.length) {
             const line = fullConversation[currentLineIndex]
 
-            // Trigger safety alert on specific keyword
             if (line.isKeyword) {
                 setSafetyTriggered(true)
             }
@@ -50,7 +48,7 @@ export default function EncounterSimulator() {
             timeout = setTimeout(() => {
                 setTranscript(prev => [...prev, line])
                 setCurrentLineIndex(prev => prev + 1)
-            }, currentLineIndex === 0 ? 500 : 2500) // Simulated pacing
+            }, currentLineIndex === 0 ? 500 : 2500)
         } else if (callActive && currentLineIndex >= fullConversation.length) {
             endCall()
         }
@@ -71,7 +69,6 @@ export default function EncounterSimulator() {
         setCallEnded(true)
         setSoapStatus('generating')
 
-        // Simulate AI Generation time
         setTimeout(() => {
             setSoapStatus('ready')
         }, 2500)
@@ -87,7 +84,7 @@ export default function EncounterSimulator() {
                         <Mic className="w-6 h-6 text-violet-600" />
                         Autonomous Encounter Engine
                     </h2>
-                    <p className="text-gray-500 mt-1">Live Telehealth Transcription & One-Tap SOAP Generation</p>
+                    <p className="text-gray-500 mt-1">Live Telehealth Transcription &amp; One-Tap SOAP Generation</p>
                 </div>
                 <div className="flex gap-2">
                     <span className="px-3 py-1 rounded bg-violet-100 text-violet-700 text-xs font-bold uppercase tracking-wider">AssemblyAI</span>
@@ -96,32 +93,26 @@ export default function EncounterSimulator() {
             </div>
 
             {/* Safety Alert Banner */}
-            <AnimatePresence>
-                {safetyTriggered && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-6 bg-rose-600 rounded-xl p-4 shadow-lg shadow-rose-600/20 flex items-center justify-between border border-rose-500"
-                    >
-                        <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shrink-0">
-                                <ShieldAlert className="w-7 h-7 text-rose-600" />
-                            </div>
-                            <div>
-                                <h4 className="text-white font-black uppercase tracking-widest text-sm mb-1">Safety Protocol Triggered</h4>
-                                <p className="text-rose-100 font-medium">Critical phrase detected: <span className="text-white font-bold bg-rose-700/50 px-2 py-0.5 rounded">sudden chest pain</span>. Recommended action: Immediate ER escalation.</p>
-                            </div>
+            {safetyTriggered && (
+                <div className="mb-6 bg-rose-600 rounded-xl p-4 shadow-lg shadow-rose-600/20 flex items-center justify-between border border-rose-500">
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shrink-0">
+                            <ShieldAlert className="w-7 h-7 text-rose-600" />
                         </div>
-                        <button className="px-6 py-2 bg-white text-rose-600 hover:bg-rose-50 rounded-lg font-bold text-sm transition-colors uppercase tracking-wider shadow-sm">
-                            Acknowledge
-                        </button>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        <div>
+                            <h4 className="text-white font-black uppercase tracking-widest text-sm mb-1">Safety Protocol Triggered</h4>
+                            <p className="text-rose-100 font-medium">Critical phrase detected: <span className="text-white font-bold bg-rose-700/50 px-2 py-0.5 rounded">sudden chest pain</span>. Recommended action: Immediate ER escalation.</p>
+                        </div>
+                    </div>
+                    <button className="px-6 py-2 bg-white text-rose-600 hover:bg-rose-50 rounded-lg font-bold text-sm transition-colors uppercase tracking-wider shadow-sm">
+                        Acknowledge
+                    </button>
+                </div>
+            )}
 
             <div className="grid lg:grid-cols-12 gap-6">
 
-                {/* Left Column: Video & Telemetry (5 cols) */}
+                {/* Left Column */}
                 <div className="lg:col-span-5 flex flex-col gap-6">
 
                     {/* Simulated Video SDK */}
@@ -138,29 +129,19 @@ export default function EncounterSimulator() {
                                     className="px-8 py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-all shadow-lg flex items-center gap-2"
                                 >
                                     <Video className="w-5 h-5" />
-                                    Admit & Start Call
+                                    Admit &amp; Start Call
                                 </button>
                             </div>
                         ) : callActive ? (
-                            <div className="absolute inset-0 bg-gray-800 relative">
-                                <div className="absolute inset-0 opacity-40 mix-blend-overlay">
-                                    {/* Simulated video noise/texture */}
-                                    <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                                        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" /></filter>
-                                        <rect width="100%" height="100%" filter="url(#noise)" />
-                                    </svg>
-                                </div>
-                                {/* Patient PIP */}
+                            <div className="absolute inset-0 bg-gray-800">
                                 <div className="absolute inset-0 flex items-center justify-center">
                                     <div className="w-32 h-32 rounded-full bg-gray-700 border-4 border-gray-600 flex items-center justify-center overflow-hidden">
                                         <span className="text-4xl text-gray-500 font-bold">SJ</span>
                                     </div>
                                 </div>
-                                {/* Provider PIP (small corner) */}
                                 <div className="absolute bottom-4 right-4 w-24 h-32 bg-gray-700 border-2 border-gray-600 rounded-xl flex items-center justify-center shadow-lg">
                                     <span className="text-2xl text-gray-500 font-bold">Dr. C</span>
                                 </div>
-                                {/* Controls */}
                                 <div className="absolute bottom-4 left-4 flex gap-2">
                                     <button onClick={endCall} className="px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-lg shadow-lg uppercase tracking-wider">End Call</button>
                                 </div>
@@ -196,42 +177,38 @@ export default function EncounterSimulator() {
                         </div>
                         <div className="flex-grow p-4 overflow-y-auto bg-[#fafafa]">
                             <div className="space-y-4">
-                                <AnimatePresence>
-                                    {transcript.map((line, i) => (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            key={i}
-                                            className={`flex flex-col ${line.speaker === 'Doctor' ? 'items-end' : 'items-start'}`}
-                                        >
-                                            <span className={`text-[10px] uppercase tracking-wider font-bold mb-1 ${line.speaker === 'Doctor' ? 'text-blue-500' : 'text-gray-400'}`}>
-                                                {line.speaker}
-                                            </span>
-                                            <div className={`px-4 py-2.5 rounded-2xl max-w-[85%] text-sm ${line.speaker === 'Doctor'
-                                                ? 'bg-blue-600 text-white rounded-tr-sm shadow-sm'
-                                                : line.isKeyword
-                                                    ? 'bg-rose-100 text-rose-900 border border-rose-200 rounded-tl-sm font-medium shadow-sm'
-                                                    : 'bg-white border border-gray-200 text-gray-700 rounded-tl-sm shadow-sm'
-                                                }`}>
-                                                {line.highlight ? (
-                                                    <span className="relative">
-                                                        {line.text}
-                                                        <span className="absolute -bottom-1 left-0 w-full h-[3px] bg-violet-400/30 rounded"></span>
-                                                    </span>
-                                                ) : (
-                                                    line.text
-                                                )}
-                                            </div>
-                                        </motion.div>
-                                    ))}
-                                </AnimatePresence>
+                                {transcript.map((line, i) => (
+                                    <div
+                                        key={i}
+                                        className={`flex flex-col ${line.speaker === 'Doctor' ? 'items-end' : 'items-start'}`}
+                                    >
+                                        <span className={`text-[10px] uppercase tracking-wider font-bold mb-1 ${line.speaker === 'Doctor' ? 'text-blue-500' : 'text-gray-400'}`}>
+                                            {line.speaker}
+                                        </span>
+                                        <div className={`px-4 py-2.5 rounded-2xl max-w-[85%] text-sm ${line.speaker === 'Doctor'
+                                            ? 'bg-blue-600 text-white rounded-tr-sm shadow-sm'
+                                            : line.isKeyword
+                                                ? 'bg-rose-100 text-rose-900 border border-rose-200 rounded-tl-sm font-medium shadow-sm'
+                                                : 'bg-white border border-gray-200 text-gray-700 rounded-tl-sm shadow-sm'
+                                            }`}>
+                                            {line.highlight ? (
+                                                <span className="relative">
+                                                    {line.text}
+                                                    <span className="absolute -bottom-1 left-0 w-full h-[3px] bg-violet-400/30 rounded"></span>
+                                                </span>
+                                            ) : (
+                                                line.text
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
                                 <div ref={transcriptEndRef} />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Right Column: AI SOAP Note & Coding (7 cols) */}
+                {/* Right Column */}
                 <div className="lg:col-span-7 flex flex-col">
                     <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden flex-grow flex flex-col relative">
 
@@ -270,12 +247,7 @@ export default function EncounterSimulator() {
                                     </div>
                                 </div>
                             ) : (
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.98 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    className="flex flex-col h-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
-                                >
-                                    {/* Editor Draft Area */}
+                                <div className="flex flex-col h-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                                     <div className="flex-grow p-6 space-y-6 overflow-y-auto">
                                         <div>
                                             <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-100 pb-1">Subjective</h4>
@@ -290,7 +262,7 @@ export default function EncounterSimulator() {
                                             </p>
                                         </div>
                                         <div>
-                                            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-100 pb-1">Assessment & Plan</h4>
+                                            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-100 pb-1">Assessment &amp; Plan</h4>
                                             <ul className="text-sm text-gray-800 space-y-2 font-medium list-disc pl-4">
                                                 <li><span className="font-bold">Chest Pain (Unspecified):</span> Immediate referral to Emergency Department for EKG and cardiac enzyme evaluation due to acute onset of tight chest pain.</li>
                                                 <li><span className="font-bold">Sciatica (Left side):</span> Likely lumbar radiculopathy. Pain management and further imaging deferred pending cardiac clearance.</li>
@@ -298,7 +270,6 @@ export default function EncounterSimulator() {
                                         </div>
                                     </div>
 
-                                    {/* Coding Intelligence Panel */}
                                     <div className="bg-slate-50 border-t border-gray-200 p-6">
                                         <div className="flex items-center justify-between mb-4">
                                             <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
@@ -326,17 +297,16 @@ export default function EncounterSimulator() {
                                         </div>
                                     </div>
 
-                                    {/* Action Footer */}
                                     <div className="bg-white p-4 border-t border-gray-200 flex justify-end gap-3">
                                         <button className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors shadow-sm">
                                             Edit Note
                                         </button>
                                         <button className="px-8 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors shadow-md shadow-emerald-600/20 flex items-center gap-2">
                                             <CheckCircle2 className="w-5 h-5" />
-                                            Approve & Sign to EHR
+                                            Approve &amp; Sign to EHR
                                         </button>
                                     </div>
-                                </motion.div>
+                                </div>
                             )}
                         </div>
                     </div>

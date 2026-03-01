@@ -1,8 +1,7 @@
 "use client"
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Activity, ShieldCheck, CreditCard, ChevronRight, FileText, CheckCircle2 } from 'lucide-react'
+import { useState } from 'react'
+import { Activity, ShieldCheck, CreditCard, FileText, CheckCircle2 } from 'lucide-react'
 
 export default function EligibilityChecker() {
     const [step, setStep] = useState<0 | 1 | 2>(0)
@@ -62,7 +61,7 @@ export default function EligibilityChecker() {
 
             <div className="grid md:grid-cols-2 gap-8">
 
-                {/* Left Column: Patient Intake UI */}
+                {/* Left Column */}
                 <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
                     <div className="bg-gray-50 border-b border-gray-200 p-4 flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">SJ</div>
@@ -103,18 +102,13 @@ export default function EligibilityChecker() {
                         )}
 
                         {step === 2 && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="space-y-6"
-                            >
+                            <div className="space-y-6">
                                 <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-5 relative overflow-hidden">
                                     <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/10 rounded-bl-full border-b border-l border-emerald-500/20"></div>
                                     <div className="flex items-center gap-3 mb-4">
                                         <CheckCircle2 className="w-6 h-6 text-emerald-600" />
                                         <h3 className="font-bold text-emerald-900 text-lg">Clear to Proceed</h3>
                                     </div>
-
                                     <div className="space-y-3">
                                         <div className="flex justify-between items-center py-2 border-b border-emerald-200/50">
                                             <span className="text-sm text-emerald-800">Coverage Status</span>
@@ -152,7 +146,7 @@ export default function EligibilityChecker() {
                                 >
                                     Reset Simulation
                                 </button>
-                            </motion.div>
+                            </div>
                         )}
                     </div>
                 </div>
@@ -175,24 +169,13 @@ export default function EligibilityChecker() {
                             </div>
                         ) : (
                             <div className="space-y-2 pb-4">
-                                <AnimatePresence>
-                                    {logs.map((log, i) => (
-                                        <motion.div
-                                            key={i}
-                                            initial={{ opacity: 0, x: -5 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            className={log.class}
-                                        >
-                                            {log.text}
-                                        </motion.div>
-                                    ))}
-                                </AnimatePresence>
+                                {logs.map((log, i) => (
+                                    <div key={i} className={log.class}>
+                                        {log.text}
+                                    </div>
+                                ))}
                                 {step === 1 && (
-                                    <motion.div
-                                        animate={{ opacity: [1, 0] }}
-                                        transition={{ repeat: Infinity, duration: 0.8 }}
-                                        className="w-2 h-4 bg-gray-400 mt-2"
-                                    />
+                                    <div className="w-2 h-4 bg-gray-400 mt-2 animate-pulse" />
                                 )}
                             </div>
                         )}

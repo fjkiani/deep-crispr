@@ -1,7 +1,6 @@
 "use client"
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState } from 'react'
 import { FileDown, RefreshCw, AlertTriangle, CheckCircle2, DollarSign, BrainCircuit, Play } from 'lucide-react'
 
 type Claim = {
@@ -33,7 +32,6 @@ export default function BillingSimulator() {
         setScanComplete(false)
         setActiveLogs([])
 
-        // Reset claims to scanning
         setClaims(prev => prev.map(c => ({ ...c, status: 'scanning' })))
 
         const steps = [
@@ -48,19 +46,16 @@ export default function BillingSimulator() {
             setTimeout(() => setActiveLogs(prev => [...prev, log]), currentDelay)
         })
 
-        // Simulate Claim 1 (Clear)
         setTimeout(() => {
             setActiveLogs(prev => [...prev, "  ✓ [CLM-9011] Aetna ruleset passed. No NCCI edits triggered."])
             setClaims(prev => prev.map(c => c.id === 'CLM-9011' ? { ...c, status: 'cleared' } : c))
         }, currentDelay + 1500)
 
-        // Simulate Claim 2 (Clear)
         setTimeout(() => {
             setActiveLogs(prev => [...prev, "  ✓ [CLM-9012] BCBS ruleset passed. Diagnosis aligns with CPT."])
             setClaims(prev => prev.map(c => c.id === 'CLM-9012' ? { ...c, status: 'cleared' } : c))
         }, currentDelay + 2500)
 
-        // Simulate Claim 3 (Flagged)
         setTimeout(() => {
             setActiveLogs(prev => [...prev, "  ! [CLM-9013] UHC LCD Violation Detected: G2211 invalid with modifier 25 modifier absent."])
             setClaims(prev => prev.map(c => c.id === 'CLM-9013' ? {
@@ -109,7 +104,7 @@ export default function BillingSimulator() {
                         <BrainCircuit className="w-6 h-6 text-violet-600" />
                         Autonomous Billing Engine
                     </h2>
-                    <p className="text-gray-500 mt-1">Predictive Denial Scoring & Automated 837 Claim Scrubbing</p>
+                    <p className="text-gray-500 mt-1">Predictive Denial Scoring &amp; Automated 837 Claim Scrubbing</p>
                 </div>
                 <div className="flex gap-2">
                     {!pipelineActive ? (
@@ -133,11 +128,7 @@ export default function BillingSimulator() {
             </div>
 
             <div className="grid lg:grid-cols-12 gap-8">
-
-                {/* Left Column: Command Center UI (8 cols) */}
                 <div className="lg:col-span-8 flex flex-col gap-6">
-
-                    {/* Metrics Row */}
                     <div className="grid grid-cols-3 gap-4">
                         <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm flex flex-col">
                             <span className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">Queue Value</span>
@@ -159,96 +150,84 @@ export default function BillingSimulator() {
                         </div>
                     </div>
 
-                    {/* Claims Queue */}
                     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex-grow">
                         <div className="bg-gray-50 border-b border-gray-200 px-6 py-3 flex justify-between items-center">
                             <h3 className="font-bold text-gray-900 text-sm uppercase tracking-wider">Outbound 837 Batch</h3>
                             <span className="text-xs font-bold text-gray-500 bg-gray-200 px-2.5 py-1 rounded-full">{claims.length} Claims</span>
                         </div>
                         <div className="divide-y divide-gray-100">
-                            <AnimatePresence mode="popLayout">
-                                {claims.map((claim) => (
-                                    <motion.div
-                                        layout
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        key={claim.id}
-                                        className={`p-6 transition-colors ${claim.status === 'flagged' ? 'bg-rose-50/50' : 'bg-white'}`}
-                                    >
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div className="flex items-center gap-4">
-                                                <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${claim.status === 'pending' ? 'bg-gray-100 text-gray-500' :
-                                                        claim.status === 'scanning' ? 'bg-violet-100 text-violet-600' :
-                                                            claim.status === 'flagged' ? 'bg-rose-100 text-rose-600' :
-                                                                'bg-emerald-100 text-emerald-600'
-                                                    }`}>
-                                                    {claim.status === 'pending' && <FileDown className="w-5 h-5" />}
-                                                    {claim.status === 'scanning' && <RefreshCw className="w-5 h-5 animate-spin" />}
-                                                    {claim.status === 'flagged' && <AlertTriangle className="w-5 h-5" />}
-                                                    {claim.status === 'cleared' && <CheckCircle2 className="w-5 h-5" />}
-                                                </div>
-                                                <div>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-bold text-gray-900">{claim.id}</span>
-                                                        <span className="text-gray-400 text-sm px-2 py-0.5 rounded border border-gray-200">{claim.payer}</span>
-                                                    </div>
-                                                    <p className="text-sm text-gray-500 mt-0.5">{claim.patient}</p>
-                                                </div>
+                            {claims.map((claim) => (
+                                <div
+                                    key={claim.id}
+                                    className={`p-6 transition-colors ${claim.status === 'flagged' ? 'bg-rose-50/50' : 'bg-white'}`}
+                                >
+                                    <div className="flex items-center justify-between mb-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${claim.status === 'pending' ? 'bg-gray-100 text-gray-500' :
+                                                claim.status === 'scanning' ? 'bg-violet-100 text-violet-600' :
+                                                    claim.status === 'flagged' ? 'bg-rose-100 text-rose-600' :
+                                                        'bg-emerald-100 text-emerald-600'
+                                                }`}>
+                                                {claim.status === 'pending' && <FileDown className="w-5 h-5" />}
+                                                {claim.status === 'scanning' && <RefreshCw className="w-5 h-5 animate-spin" />}
+                                                {claim.status === 'flagged' && <AlertTriangle className="w-5 h-5" />}
+                                                {claim.status === 'cleared' && <CheckCircle2 className="w-5 h-5" />}
                                             </div>
-                                            <div className="text-right">
-                                                <span className="font-black text-lg text-gray-900">${claim.amount.toFixed(2)}</span>
-                                                <div className="flex gap-1 justify-end mt-1">
-                                                    {claim.codes.map(c => (
-                                                        <span key={c} className="text-[10px] font-mono bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200">
-                                                            {c}
+                                            <div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-bold text-gray-900">{claim.id}</span>
+                                                    <span className="text-gray-400 text-sm px-2 py-0.5 rounded border border-gray-200">{claim.payer}</span>
+                                                </div>
+                                                <p className="text-sm text-gray-500 mt-0.5">{claim.patient}</p>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <span className="font-black text-lg text-gray-900">${claim.amount.toFixed(2)}</span>
+                                            <div className="flex gap-1 justify-end mt-1">
+                                                {claim.codes.map(c => (
+                                                    <span key={c} className="text-[10px] font-mono bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200">
+                                                        {c}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {claim.status === 'flagged' && (
+                                        <div className="mt-4 bg-white border border-rose-200 rounded-xl p-4 shadow-sm">
+                                            <div className="flex items-start gap-3">
+                                                <div className="mt-1"><BrainCircuit className="w-5 h-5 text-rose-500" /></div>
+                                                <div className="flex-grow">
+                                                    <div className="flex justify-between items-center mb-1">
+                                                        <h4 className="text-sm font-bold text-rose-900 uppercase tracking-wider">Predictive Denial Alert</h4>
+                                                        <span className="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
+                                                            {claim.confidence}% Confidence
                                                         </span>
-                                                    ))}
+                                                    </div>
+                                                    <p className="text-sm text-rose-800 mb-3">{claim.issue}</p>
+
+                                                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex items-center justify-between">
+                                                        <div>
+                                                            <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-0.5">Recommended Action</span>
+                                                            <p className="text-sm font-medium text-gray-900">{claim.fix}</p>
+                                                        </div>
+                                                        <button
+                                                            onClick={() => applyFix(claim.id)}
+                                                            className="px-4 py-2 bg-gray-900 hover:bg-black text-white text-sm font-bold rounded-lg transition-colors shadow-sm"
+                                                        >
+                                                            Tap to Apply Fix
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-
-                                        {/* Predictive AI Intervention UI */}
-                                        {claim.status === 'flagged' && (
-                                            <motion.div
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                className="mt-4 bg-white border border-rose-200 rounded-xl p-4 shadow-sm"
-                                            >
-                                                <div className="flex items-start gap-3">
-                                                    <div className="mt-1"><BrainCircuit className="w-5 h-5 text-rose-500" /></div>
-                                                    <div className="flex-grow">
-                                                        <div className="flex justify-between items-center mb-1">
-                                                            <h4 className="text-sm font-bold text-rose-900 uppercase tracking-wider">Predictive Denial Alert</h4>
-                                                            <span className="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
-                                                                {claim.confidence}% Confidence
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-sm text-rose-800 mb-3">{claim.issue}</p>
-
-                                                        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex items-center justify-between">
-                                                            <div>
-                                                                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-0.5">Recommended Action</span>
-                                                                <p className="text-sm font-medium text-gray-900">{claim.fix}</p>
-                                                            </div>
-                                                            <button
-                                                                onClick={() => applyFix(claim.id)}
-                                                                className="px-4 py-2 bg-gray-900 hover:bg-black text-white text-sm font-bold rounded-lg transition-colors shadow-sm"
-                                                            >
-                                                                Tap to Apply Fix
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </motion.div>
-                                ))}
-                            </AnimatePresence>
+                                    )}
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
 
-                {/* Right Column: Rule Engine Logging (4 cols) */}
                 <div className="lg:col-span-4 flex flex-col">
                     <div className="bg-[#0D1117] rounded-2xl border border-gray-800 shadow-xl overflow-hidden flex flex-col h-[500px] font-mono text-sm relative">
                         <div className="bg-[#161B22] border-b border-gray-800 flex items-center px-4 py-3 gap-2">
@@ -267,28 +246,20 @@ export default function BillingSimulator() {
                                 </div>
                             ) : (
                                 <div className="space-y-2 pb-8">
-                                    <AnimatePresence>
-                                        {activeLogs.map((log, i) => (
-                                            <motion.div
-                                                key={i}
-                                                initial={{ opacity: 0, x: -5 }}
-                                                animate={{ opacity: 1, x: 0 }}
-                                                className={`${log.includes('!') ? 'text-rose-400' :
-                                                        log.includes('✓') ? 'text-emerald-400' :
-                                                            log.includes('$') ? 'text-violet-400 font-bold' :
-                                                                'text-gray-400'
-                                                    }`}
-                                            >
-                                                {log}
-                                            </motion.div>
-                                        ))}
-                                    </AnimatePresence>
+                                    {activeLogs.map((log, i) => (
+                                        <div
+                                            key={i}
+                                            className={`${log.includes('!') ? 'text-rose-400' :
+                                                log.includes('✓') ? 'text-emerald-400' :
+                                                    log.includes('$') ? 'text-violet-400 font-bold' :
+                                                        'text-gray-400'
+                                                }`}
+                                        >
+                                            {log}
+                                        </div>
+                                    ))}
                                     {pipelineActive && !scanComplete && (
-                                        <motion.div
-                                            animate={{ opacity: [1, 0] }}
-                                            transition={{ repeat: Infinity, duration: 0.8 }}
-                                            className="w-2 h-4 bg-gray-400 mt-2"
-                                        />
+                                        <div className="w-2 h-4 bg-gray-400 mt-2 animate-pulse" />
                                     )}
                                 </div>
                             )}
@@ -296,7 +267,6 @@ export default function BillingSimulator() {
                         <div className="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-[#0D1117] to-transparent pointer-events-none"></div>
                     </div>
 
-                    {/* Context Widget */}
                     <div className="mt-4 bg-violet-50 border border-violet-100 rounded-xl p-4">
                         <h4 className="text-xs font-bold text-violet-800 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
                             <DollarSign className="w-3.5 h-3.5" /> ROI Calculator
@@ -306,7 +276,6 @@ export default function BillingSimulator() {
                         </p>
                     </div>
                 </div>
-
             </div>
         </div>
     )
