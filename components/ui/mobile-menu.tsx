@@ -103,22 +103,14 @@ export default function MobileMenu() {
                 Platform
               </Link>
             </li>
-            <li>
-              <Link
-                href="/doctrine"
-                className="flex rounded-lg px-2 py-1.5 text-gray-700 hover:bg-gray-100"
-                onClick={() => setMobileNavOpen(false)}
-              >
-                Doctrine
-              </Link>
-            </li>
+
             <li>
               <Link
                 href="/train"
                 className="flex rounded-lg px-2 py-1.5 text-gray-700 hover:bg-gray-100"
                 onClick={() => setMobileNavOpen(false)}
               >
-                Train
+                Framework
               </Link>
             </li>
             <li>
@@ -146,7 +138,7 @@ export default function MobileMenu() {
                 className="flex rounded-lg px-2 py-1.5 text-gray-700 hover:bg-gray-100"
                 onClick={() => setMobileNavOpen(false)}
               >
-                Pricing
+                Contact
               </Link>
             </li>
             <li>

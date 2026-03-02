@@ -25,20 +25,13 @@ export default function Header() {
                   Platform
                 </Link>
               </li>
-              <li className="px-3 py-1">
-                <Link
-                  href="/doctrine"
-                  className="flex items-center text-gray-700 transition hover:text-gray-900"
-                >
-                  Doctrine
-                </Link>
-              </li>
+
               <li className="px-3 py-1">
                 <Link
                   href="/train"
                   className="flex items-center text-gray-700 transition hover:text-gray-900"
                 >
-                  Train
+                  Framework
                 </Link>
               </li>
               <li className="px-3 py-1">
@@ -46,7 +39,7 @@ export default function Header() {
                   href="/pricing"
                   className="flex items-center text-gray-700 transition hover:text-gray-900"
                 >
-                  Pricing
+                  Contact
                 </Link>
               </li>
               <li className="px-3 py-1">
