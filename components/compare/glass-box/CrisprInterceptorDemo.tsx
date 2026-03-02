@@ -24,7 +24,8 @@ export default function CrisprInterceptorDemo() {
         setErrorMsg("")
 
         try {
-            const res = await fetch("http://localhost:8001/api/v1/demos/intercept/crispr-ind", {
+            const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://backend-healthtech.onrender.com"
+            const res = await fetch(`${API_BASE}/api/v1/demos/intercept/crispr-ind`, {
                 method: "POST",
                 headers: { "Accept": "text/event-stream" }
             })
