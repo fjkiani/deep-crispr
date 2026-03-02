@@ -2,7 +2,6 @@ import HeroSection from '@/components/landing/HeroSection'
 import DemoSection from '@/components/landing/DemoSection'
 import FrameworkSection from '@/components/landing/FrameworkSection'
 import MoatSection from '@/components/landing/MoatSection'
-import Footer from '@/components/ui/footer'
 
 export const metadata = {
   title: 'DeepCrispr.ai — Automated FDA Credibility Assessment for AI',
@@ -16,7 +15,6 @@ export default function Home() {
       <DemoSection />
       <FrameworkSection />
       <MoatSection />
-      <Footer />
     </div>
   )
 }

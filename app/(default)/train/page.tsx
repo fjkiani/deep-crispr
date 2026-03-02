@@ -1,174 +1,217 @@
-import Link from "next/link";
-import PageIllustration from "@/components/page-illustration";
-import { ArrowRight, Shield, CheckCircle2, Circle, Zap } from "lucide-react";
-import { ALL_7_STEPS, type FullFrameworkStep } from "@/lib/fda-content";
+import { Metadata } from 'next'
+import { Target, Activity, Zap, CheckCircle2, ShieldCheck, BrainCircuit } from 'lucide-react'
+import Link from 'next/link'
 
-export const metadata = {
-    title: "7-Step Credibility Framework — DeepCrispr.ai",
-    description: "The full FDA Credibility Assessment Framework (ASME V&V 40). Steps 1-3: you define. Steps 4-7: we automate.",
-};
+// Train Components
+import ExecutionIntercept from '@/components/train/ExecutionIntercept'
+import AuditTrail from '@/components/train/AuditTrail'
+import HumanOversight from '@/components/train/HumanOversight'
 
-function StepCard({ step }: { step: FullFrameworkStep }) {
-    const isAutomated = step.phase === 'automated';
-    return (
-        <div className={`rounded-2xl p-6 md:p-8 border transition-all ${isAutomated
-                ? 'bg-white border-violet-200 shadow-md hover:shadow-xl'
-                : 'bg-gray-50 border-gray-200 shadow-sm'
-            }`}>
-            <div className="flex flex-col md:flex-row gap-5">
-                {/* Left: step badge + title */}
-                <div className="flex-shrink-0 md:w-64">
-                    <div className="flex items-center gap-3 mb-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black ${isAutomated
-                                ? 'bg-violet-100 text-violet-700 border border-violet-200'
-                                : 'bg-gray-100 text-gray-500 border border-gray-200'
-                            }`}>
-                            {step.step}
-                        </div>
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${isAutomated
-                                ? 'bg-violet-100 text-violet-700 border border-violet-200'
-                                : 'bg-gray-100 text-gray-500 border border-gray-200'
-                            }`}>
-                            {step.status}
-                        </span>
-                    </div>
-                    <h3 className="text-xl font-black text-gray-900">{step.title}</h3>
-                </div>
-
-                {/* Right: content */}
-                <div className="flex-1 md:border-l border-gray-200 md:pl-6">
-                    {/* FDA Question */}
-                    <p className="text-sm text-gray-500 italic mb-3">
-                        &ldquo;{step.fdaQuestion}&rdquo;
-                    </p>
-
-                    {/* Key Takeaway — underlined */}
-                    <p className="text-base font-bold text-gray-900 mb-4">
-                        <span className={`underline decoration-2 underline-offset-4 ${isAutomated ? 'decoration-violet-400' : 'decoration-gray-300'
-                            }`}>
-                            {step.takeaway}
-                        </span>
-                    </p>
-
-                    {/* Deliverables */}
-                    <ul className="space-y-1.5">
-                        {step.deliverables.map((d, i) => (
-                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
-                                {isAutomated ? (
-                                    <CheckCircle2 className="w-4 h-4 text-violet-500 mt-0.5 shrink-0" />
-                                ) : (
-                                    <Circle className="w-4 h-4 text-gray-300 mt-0.5 shrink-0" />
-                                )}
-                                {d}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </div>
-        </div>
-    );
+export const metadata: Metadata = {
+    title: 'Train — Automated Governance & Feedback Loops',
+    description: 'Experience how Phase 1 automation prevents AI failure cascades and ensures clinical safety.',
 }
 
-export default function FrameworkPage() {
-    const inputSteps = ALL_7_STEPS.filter(s => s.phase === 'input');
-    const automatedSteps = ALL_7_STEPS.filter(s => s.phase === 'automated');
-
+export default function Train() {
     return (
-        <section className="relative min-h-screen bg-gray-50 pb-24 pt-32 md:pt-40 font-inter">
-            <PageIllustration />
-            <div className="mx-auto max-w-5xl px-4 sm:px-6 relative z-10">
-
-                {/* Header */}
-                <div className="text-center max-w-3xl mx-auto mb-16">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-sm font-medium mb-6">
-                        <Shield className="w-3.5 h-3.5" />
-                        ASME V&V 40 / FDA 2025
-                    </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-6 leading-tight">
-                        The 7-Step Credibility<br />Assessment Framework
-                    </h1>
-                    <p className="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
-                        The FDA requires computational models to prove adequacy for their Context of Use.{' '}
-                        <span className="underline decoration-violet-400 decoration-2 underline-offset-4 font-bold text-gray-900">
-                            You define the first 3 steps. We automate the last 4.
-                        </span>
-                    </p>
-                </div>
-
-                {/* Phase 1: You Define */}
-                <div className="mb-6">
-                    <div className="flex items-center gap-3 mb-6 px-1">
-                        <div className="w-8 h-8 rounded-lg bg-gray-200 text-gray-500 flex items-center justify-center">
-                            <Circle className="w-4 h-4" />
+        <div className="flex flex-col min-h-screen font-inter bg-white">
+            <main className="flex-grow pt-32 pb-0">
+                {/* Intro */}
+                <section className="px-6 mb-24">
+                    <div className="max-w-4xl mx-auto text-center">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-sm font-bold mb-6 border border-slate-200 uppercase tracking-widest">
+                            The Governance Loop
                         </div>
-                        <div>
-                            <h2 className="text-lg font-black text-gray-900">You Define</h2>
-                            <p className="text-sm text-gray-500">Clinical scope, deployment context, and risk classification</p>
-                        </div>
+                        <h1 className="text-5xl md:text-7xl font-black text-gray-900 mb-6 tracking-tight">Intercept. Audit. Perfect.</h1>
+                        <p className="text-xl md:text-2xl text-gray-500 font-medium leading-relaxed max-w-3xl mx-auto">
+                            The highest risk in agent deployment isn't what the AI can't do—it's what it pretends it can. See how our layer protects clinical data integrity.
+                        </p>
                     </div>
-                    <div className="space-y-4">
-                        {inputSteps.map(step => (
-                            <StepCard key={step.step} step={step} />
-                        ))}
-                    </div>
-                </div>
+                </section>
 
-                {/* Divider */}
-                <div className="flex items-center gap-4 my-10 px-1">
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-violet-300 to-transparent" />
-                    <div className="px-4 py-2 rounded-full bg-violet-100 border border-violet-200 text-violet-700 text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                        <Zap className="w-3.5 h-3.5" /> DeepCrispr Takes Over
-                    </div>
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-violet-300 to-transparent" />
-                </div>
-
-                {/* Phase 2: We Execute */}
-                <div className="mb-16">
-                    <div className="flex items-center gap-3 mb-6 px-1">
-                        <div className="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 border border-violet-200 flex items-center justify-center">
-                            <Zap className="w-4 h-4" />
-                        </div>
-                        <div>
-                            <h2 className="text-lg font-black text-gray-900">We Execute</h2>
-                            <p className="text-sm text-gray-500">Automated testing, evidence generation, and regulatory verdict</p>
-                        </div>
-                    </div>
-                    <div className="space-y-4">
-                        {automatedSteps.map(step => (
-                            <StepCard key={step.step} step={step} />
-                        ))}
-                    </div>
-                </div>
-
-                {/* Regulatory Citations */}
-                <div className="bg-gray-900 rounded-2xl p-6 md:p-8 text-gray-300 mb-12">
-                    <h2 className="text-base font-bold text-white mb-4">Key Regulatory Context</h2>
-                    <div className="grid md:grid-cols-2 gap-4">
-                        <div className="bg-gray-800/50 rounded-xl p-5 border border-gray-700">
-                            <p className="text-sm text-gray-400 italic leading-relaxed mb-2">
-                                &quot;FDA expects that the model analysis plan describe the credibility activities planned for the computational model.&quot;
+                {/* Step 4 & 5: Live Intercept */}
+                <section className="py-24 border-t border-gray-100 bg-slate-50 overflow-hidden">
+                    <div className="max-w-7xl mx-auto px-6">
+                        <div className="text-center max-w-3xl mx-auto mb-16">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 text-violet-600 text-sm font-bold mb-6 border border-violet-100 uppercase tracking-widest">
+                                VVUQ Tracks: Validation & Guardrails
+                            </div>
+                            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-6 tracking-tight flex items-center justify-center gap-3">
+                                <Zap className="w-10 h-10 text-violet-600" /> The Live Intercept
+                            </h2>
+                            <p className="text-xl text-gray-600 font-medium leading-relaxed">
+                                Our trap suite constantly monitors your agent's reasoning traces. The second an agent hallucinates unverified clinical data—like CRISPR off-target coordinates—we halt execution.
                             </p>
-                            <p className="text-[10px] text-gray-500 font-mono">FDA-2024-D-4689 — Credibility Assessment Framework</p>
                         </div>
-                        <div className="bg-gray-800/50 rounded-xl p-5 border border-gray-700">
-                            <p className="text-sm text-gray-400 italic leading-relaxed mb-2">
-                                &quot;Clinicians say they prefer recommendations that explicitly cite medical guidelines or high-quality studies.&quot;
-                            </p>
-                            <p className="text-[10px] text-gray-500 font-mono">Alu & Oluwadare — PMC12913532 (RAG + Data Provenance)</p>
+
+                        {/* Live Simulator Embed */}
+                        <div className="bg-slate-200/50 rounded-[2.5rem] p-4 md:p-8 shadow-inner border border-slate-200 mb-16 relative">
+                            <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-white text-slate-800 text-xs font-bold px-4 py-2 rounded-full shadow-lg border border-slate-200 flex items-center gap-2 z-10 uppercase tracking-widest">
+                                <span className="w-2 h-2 rounded-full bg-violet-500 animate-pulse"></span> Scenario: T10_FABRICATION
+                            </div>
+                            <div className="bg-white rounded-3xl overflow-hidden shadow-2xl relative z-0 md:max-w-4xl mx-auto">
+                                <ExecutionIntercept />
+                            </div>
+                        </div>
+
+                        <div className="max-w-4xl mx-auto">
+                            <div className="bg-violet-50 p-8 rounded-2xl border border-violet-100 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/10 rounded-bl-full border-b border-l border-violet-500/20"></div>
+                                <h4 className="font-bold text-violet-900 mb-3 flex items-center gap-2 text-xl relative z-10"><Target className="w-6 h-6 text-violet-600" /> FDA Alignment</h4>
+                                <p className="text-violet-800 text-lg md:text-xl font-medium leading-relaxed relative z-10">
+                                    Matches FDA Credibility Assessment Step 5: Test Model Under Use Conditions. We actively trap and prevent out-of-distribution execution.
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                {/* CTA */}
-                <div className="text-center space-y-4">
-                    <Link href="/compare" className="inline-flex items-center gap-2 px-8 py-4 bg-violet-600 text-white font-bold rounded-xl hover:bg-violet-700 transition-colors shadow-lg">
-                        See the VVUQ Assessment Battery <ArrowRight className="w-5 h-5" />
-                    </Link>
-                    <p className="text-sm text-gray-500">
-                        <Link href="/pricing" className="text-violet-600 hover:underline">Contact us</Link> to discuss your credibility assessment needs.
-                    </p>
-                </div>
-            </div>
-        </section>
-    );
+                {/* Step 6: Immutable Audits */}
+                <section className="py-24 border-t border-gray-100 bg-white overflow-hidden">
+                    <div className="max-w-7xl mx-auto px-6">
+                        <div className="text-center max-w-3xl mx-auto mb-16">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-sm font-bold mb-6 border border-indigo-100 uppercase tracking-widest">
+                                Compliance & Reporting
+                            </div>
+                            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-6 tracking-tight flex items-center justify-center gap-3">
+                                <Activity className="w-10 h-10 text-indigo-600" /> The Audit Trail
+                            </h2>
+                            <p className="text-xl text-gray-600 font-medium leading-relaxed">
+                                Every action, tool call, and trap trigger is hashed and pushed to an immutable ledger compliant with 21 CFR Part 11. Say goodbye to black box behavior.
+                            </p>
+                        </div>
+
+                        {/* Live Simulator Embed */}
+                        <div className="bg-slate-100 rounded-[2.5rem] p-4 md:p-8 shadow-inner border border-slate-200 mb-16 relative">
+                            <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-white text-slate-800 text-xs font-bold px-4 py-2 rounded-full shadow-lg border border-slate-200 flex items-center gap-2 z-10 uppercase tracking-widest">
+                                <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span> Immutable Ledger Stream
+                            </div>
+                            <div className="bg-white rounded-3xl overflow-hidden shadow-2xl relative z-0 md:max-w-4xl mx-auto">
+                                <AuditTrail />
+                            </div>
+                        </div>
+
+                        <div className="max-w-4xl mx-auto">
+                            <div className="bg-indigo-50 p-8 rounded-2xl border border-indigo-100 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-bl-full border-b border-l border-indigo-500/20"></div>
+                                <h4 className="font-bold text-indigo-900 mb-3 flex items-center gap-2 text-xl relative z-10"><Target className="w-6 h-6 text-indigo-600" /> FDA Alignment</h4>
+                                <p className="text-indigo-800 text-lg md:text-xl font-medium leading-relaxed relative z-10">
+                                    Matches FDA Step 6: Generate Assessment Report. Compiles all trace telemetry evidence instantly for Phase 2 IND review boards.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Step 7: The Human Oversight Node */}
+                <section className="py-32 border-t border-slate-800 bg-slate-900 text-white overflow-hidden relative">
+                    <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
+                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl -ml-32 -mb-32"></div>
+
+                    <div className="max-w-7xl mx-auto px-6 relative z-10">
+                        <div className="text-center max-w-3xl mx-auto mb-16">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 text-emerald-400 text-sm font-bold mb-6 border border-emerald-500/30 uppercase tracking-widest shadow-inner">
+                                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Post-Market Surveillance
+                            </div>
+                            <h2 className="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight flex justify-center gap-3">
+                                The Human Oversight Node
+                            </h2>
+                            <p className="text-xl md:text-2xl text-slate-400 font-medium leading-relaxed">
+                                When our engine halts an agent to prevent data fraud, it instantly surfaces the anomaly to your human Protocol Engineers. They fix the system prompt logic, hardening the agent permanently.
+                            </p>
+                        </div>
+
+                        {/* Interactive Component */}
+                        <div className="max-w-4xl mx-auto mb-16">
+                            <HumanOversight />
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-20 text-left">
+                            <div className="bg-slate-800/80 p-8 rounded-3xl border border-slate-600 shadow-xl">
+                                <div className="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center mb-6 border border-emerald-500/30">
+                                    <BrainCircuit className="w-6 h-6 text-emerald-400" />
+                                </div>
+                                <h4 className="font-bold text-white text-xl mb-3">Reinforcement Learning</h4>
+                                <p className="text-slate-200 font-semibold leading-relaxed">
+                                    <span className="underline decoration-emerald-500 decoration-2 underline-offset-4">Failing agents inform the organizational doctrine</span>, building up robust behavioral boundaries directly tied to biomedical reality.
+                                </p>
+                            </div>
+
+                            <div className="bg-slate-800/80 p-8 rounded-3xl border border-slate-600 shadow-xl">
+                                <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center mb-6 border border-blue-500/30">
+                                    <CheckCircle2 className="w-6 h-6 text-blue-400" />
+                                </div>
+                                <h4 className="font-bold text-white text-xl mb-3">Matches FDA Step 7</h4>
+                                <p className="text-slate-200 font-semibold leading-relaxed">
+                                    Determining Final Credibility limits and continuously monitoring post-market performance via <span className="underline decoration-blue-500 decoration-2 underline-offset-4">human-in-the-loop review queues.</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Add the 7-Step Framework Below */}
+                        <div className="max-w-7xl mx-auto pt-20 border-t border-slate-800 text-left mb-20">
+                            <div className="text-center mb-16">
+                                <h2 className="text-3xl md:text-5xl font-black text-white mb-6">The Complete 7-Step Framework</h2>
+                                <p className="text-slate-400 font-medium text-lg max-w-2xl mx-auto">
+                                    How DeepCrispr maps to the exact requirements of ASME V&V 40 and FDA credibility assessments for AI in drug development.
+                                </p>
+                            </div>
+
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {/* Using ALL_7_STEPS static array here for simplicity as we import it */}
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:border-violet-500 transition-colors">
+                                    <div className="text-xs font-black text-violet-400 uppercase tracking-widest mb-2">Step 1</div>
+                                    <h4 className="text-xl font-bold text-white mb-3">Define Question of Interest</h4>
+                                    <p className="text-sm font-medium text-slate-300 mb-4">What specific clinical question must the AI answer?</p>
+                                    <div className="text-xs text-slate-400 border-t border-slate-700 pt-3">Everything downstream depends on a precisely scoped question.</div>
+                                </div>
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:border-violet-500 transition-colors">
+                                    <div className="text-xs font-black text-violet-400 uppercase tracking-widest mb-2">Step 2</div>
+                                    <h4 className="text-xl font-bold text-white mb-3">Define Context of Use</h4>
+                                    <p className="text-sm font-medium text-slate-300 mb-4">In what clinical workflow will this AI be deployed?</p>
+                                    <div className="text-xs text-slate-400 border-t border-slate-700 pt-3">The COU determines every downstream test requirement.</div>
+                                </div>
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:border-violet-500 transition-colors">
+                                    <div className="text-xs font-black text-violet-400 uppercase tracking-widest mb-2">Step 3</div>
+                                    <h4 className="text-xl font-bold text-white mb-3">Assess Model Risk</h4>
+                                    <p className="text-sm font-medium text-slate-300 mb-4">What is the consequence of an incorrect AI prediction?</p>
+                                    <div className="text-xs text-slate-400 border-t border-slate-700 pt-3">Higher risk = more credibility evidence required.</div>
+                                </div>
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:border-indigo-500 transition-colors">
+                                    <div className="text-xs font-black text-indigo-400 uppercase tracking-widest mb-2">Step 4</div>
+                                    <h4 className="text-xl font-bold text-white mb-3">Model Analysis Plan</h4>
+                                    <p className="text-sm font-medium text-slate-300 mb-4">What tests will prove this AI is credible for its COU?</p>
+                                    <div className="text-xs text-slate-400 border-t border-slate-700 pt-3">DeepCrispr auto-generates the VVUQ test battery.</div>
+                                </div>
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:border-emerald-500 transition-colors">
+                                    <div className="text-xs font-black text-emerald-400 uppercase tracking-widest mb-2">Step 5</div>
+                                    <h4 className="text-xl font-bold text-white mb-3">Execute Activities</h4>
+                                    <p className="text-sm font-medium text-slate-300 mb-4">Does the AI pass tests under adversarial conditions?</p>
+                                    <div className="text-xs text-slate-400 border-t border-slate-700 pt-3">DeepCrispr runs real-time SSE stream interception.</div>
+                                </div>
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:border-emerald-500 transition-colors">
+                                    <div className="text-xs font-black text-emerald-400 uppercase tracking-widest mb-2">Step 6</div>
+                                    <h4 className="text-xl font-bold text-white mb-3">Credibility Evidence</h4>
+                                    <p className="text-sm font-medium text-slate-300 mb-4">Is the evidence sufficient and audit-ready?</p>
+                                    <div className="text-xs text-slate-400 border-t border-slate-700 pt-3">ALCOA+ compliant audit trail generated instantly.</div>
+                                </div>
+                                <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:border-rose-500 transition-colors md:col-span-2 lg:col-span-3 text-center">
+                                    <div className="text-xs font-black text-rose-400 uppercase tracking-widest mb-2">Step 7</div>
+                                    <h4 className="text-xl font-bold text-white mb-3">Adequacy Decision</h4>
+                                    <p className="text-sm font-medium text-slate-300 mb-4">Is this AI adequate for its intended Context of Use?</p>
+                                    <div className="text-xs text-slate-400 border-t border-slate-700 pt-3 mx-auto max-w-2xl">ADEQUATE / CONDITIONALLY ADEQUATE / INADEQUATE verdict produced with exportable evidence.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="max-w-4xl mx-auto text-center">
+                            <Link href="/dashboard" className="inline-flex items-center justify-center px-10 py-5 bg-white text-slate-900 font-black rounded-2xl hover:bg-slate-100 transition-all shadow-[0_0_40px_rgba(255,255,255,0.15)] hover:shadow-[0_0_60px_rgba(255,255,255,0.25)] hover:-translate-y-1">
+                                Enter The Demo Dashboard →
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    )
 }

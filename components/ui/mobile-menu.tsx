@@ -94,15 +94,6 @@ export default function MobileMenu() {
           leaveTo="opacity-0"
         >
           <ul className="p-2 text-sm">
-            <li>
-              <Link
-                href="/platform"
-                className="flex rounded-lg px-2 py-1.5 font-semibold text-gray-900 hover:bg-gray-100"
-                onClick={() => setMobileNavOpen(false)}
-              >
-                Platform
-              </Link>
-            </li>
 
             <li>
               <Link

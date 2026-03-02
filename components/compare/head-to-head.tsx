@@ -1,6 +1,5 @@
 "use client"
-import { motion } from 'framer-motion'
-import { ArrowRight, ShieldCheck, AlertCircle, RefreshCw, Zap } from 'lucide-react'
+import { ShieldCheck, AlertCircle, RefreshCw, FlaskConical, FileSearch, Cpu, BrainCircuit } from 'lucide-react'
 
 type Competitor = {
   id: string
@@ -13,83 +12,103 @@ type Competitor = {
 
 const competitors: Competitor[] = [
   {
-    id: 'phreesia',
-    name: 'Phreesia & Kiosk Systems',
-    category: 'The Receptionist Node',
-    theirApproach: 'Physical hardware lock-in and patient-facing questionnaires that dump unstructured PDFs into the EHR.',
-    ourAdvantage: 'Zero hardware. The AI validates eligibility pre-arrival via X12 EDIs and guides patients through SMS.',
-    verdict: 'Bypass the hardware fees and orchestrate HL7 data directly into the EHR.'
+    id: 'crispor',
+    name: 'CRISPOR / Cas-OFFinder',
+    category: 'Off-Target Prediction',
+    theirApproach: 'Static command-line tools that produce coordinate dumps with no provenance, no FDA traceability, and no audit trail. Outputs require manual QC before submission.',
+    ourAdvantage: 'Automated off-target evaluation with full CRISPOR query trace attached to every result. Every coordinate is provenance-locked to a specific tool version and run timestamp.',
+    verdict: 'Replace manual export + review with a certified, audit-ready report generated in minutes.',
   },
   {
-    id: 'scribeamerica',
-    name: 'ScribeAmerica & Legacy Dictation',
-    category: 'The Encounter Node',
-    theirApproach: 'Legacy dictation software and heavy outsourced services that still demand tedious chart review and manual CPT coding.',
-    ourAdvantage: 'Ambient, autonomous encounter agents that instantly generate structured SOAP notes and predictive ICD/CPT coding.',
-    verdict: 'Deploy an intelligent layer to return 2+ hours of clinical time daily.'
+    id: 'deepeval',
+    name: 'Generic LLM Eval Frameworks',
+    category: 'AI Evaluation',
+    theirApproach: 'General-purpose eval tools (e.g. DeepEval, Ragas) designed for NLP tasks. No understanding of FDA V&V 40, biomedical policy constraints, or IND-submission requirements.',
+    ourAdvantage: 'Purpose-built for ASME V&V 40 — Verification, Validation, and Uncertainty Quantification. Every test maps directly to an FDA credibility assessment question.',
+    verdict: 'Swap opaque benchmark scores for FDA-interpretable VVUQ verdicts your CMC team can sign off on.',
   },
   {
-    id: 'athena',
-    name: 'Athena Collector & Rules',
-    category: 'The Billing Node',
-    theirApproach: 'Static rules engines that flag errors after they occur, requiring your staff to comb through tedious exception queues.',
-    ourAdvantage: 'Predictive denial prevention. Real-time AI scrubbing catches NCCI and LCD rule violations before the claim is submitted.',
-    verdict: 'Augment your existing pipeline with autonomous intelligence that stops denials at the source.'
+    id: 'benchling',
+    name: 'Benchling & LIMS Platforms',
+    category: 'Data Provenance',
+    theirApproach: 'Experimental data management with no AI output interception layer. If an AI agent generates a hallucinated genomic coordinate, it enters the LIMS silently.',
+    ourAdvantage: 'Governance intercept layer sits upstream of LIMS. Fabricated coordinates, unverified MIT scores, and unsupported tool calls are blocked before they ever touch your data.',
+    verdict: 'Add a real-time policy enforcement layer between your AI agents and your LIMS.',
   },
   {
-    id: 'waystar',
-    name: 'Waystar & Clearinghouses',
-    category: 'The Billing Node',
-    theirApproach: 'Acts simply as a dumb pipe. Receives claims and passes them through, leaving the heavy lifting of scrubbing to your staff.',
-    ourAdvantage: 'Functions as a cognitive middle-layer. Not just a pipe, but an intelligent agent that actively repairs claims in flight.',
-    verdict: 'Orchestrate clearinghouse traffic autonomously to safeguard revenue.'
-  }
+    id: 'manual',
+    name: 'Manual Expert Review',
+    category: 'Current Standard',
+    theirApproach: 'Bioinformaticians manually review AI outputs before IND submission. Slow, expensive, and still error-prone — reviewers miss subtle hallucinations in long genomic outputs.',
+    ourAdvantage: 'Automated stream-level interception catches fabrication patterns token-by-token, faster than human review — with a machine-readable audit log for 21 CFR compliance.',
+    verdict: 'Cut pre-submission review time from days to minutes without sacrificing regulatory confidence.',
+  },
 ]
+
+const ICON_MAP: Record<string, React.ElementType> = {
+  crispor: FlaskConical,
+  deepeval: BrainCircuit,
+  benchling: FileSearch,
+  manual: Cpu,
+}
 
 export default function HeadToHead() {
   return (
     <div className="mt-24 pt-16 border-t border-gray-200">
       <div className="text-center max-w-3xl mx-auto mb-16">
-        <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">You Wouldn't Ship Without UL. Why Deploy Without Us?</h2>
+        <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">
+          You Wouldn&apos;t File an IND Without Validation.<br />Why Deploy AI Without Certification?
+        </h2>
         <p className="text-gray-600 font-medium text-lg leading-relaxed">
-          You wouldn't ship an electrical product without UL certification. You wouldn't deploy software without penetration testing. Why are you deploying an AI agent that talks to your Stripe account, your patient records, and your GitLab repos without testing whether it actually uses those tools correctly?
+          Every tool in your current stack — CRISPOR, LIMS, eval frameworks — was built before AI agents existed.
+          None of them intercept hallucinations. None produce FDA-interpretable verdicts. We do.
         </p>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {competitors.map((comp) => (
-          <div key={comp.id} className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm hover:shadow-lg transition-shadow group flex flex-col h-full relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full blur-3xl -mr-10 -mt-10 group-hover:bg-indigo-100 transition-colors"></div>
+        {competitors.map((comp) => {
+          const Icon = ICON_MAP[comp.id] || FlaskConical
+          return (
+            <div key={comp.id} className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm hover:shadow-lg transition-shadow group flex flex-col h-full relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-violet-50 rounded-full blur-3xl -mr-10 -mt-10 group-hover:bg-violet-100 transition-colors" />
 
-            <div className="relative z-10 flex-grow">
-              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest mb-1 block">{comp.category}</span>
-              <h3 className="text-xl font-black text-gray-900 mb-6">{comp.name}</h3>
-
-              <div className="space-y-6">
-                <div>
-                  <h4 className="flex items-center gap-1.5 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                    <AlertCircle className="w-3.5 h-3.5" /> Their Core Issue
-                  </h4>
-                  <p className="text-sm text-gray-600 font-medium leading-relaxed">{comp.theirApproach}</p>
+              <div className="relative z-10 flex-grow">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                    <Icon className="w-4 h-4 text-gray-500" />
+                  </div>
+                  <span className="text-[11px] font-bold text-violet-500 uppercase tracking-widest">{comp.category}</span>
                 </div>
+                <h3 className="text-lg font-black text-gray-900 mb-5">{comp.name}</h3>
 
-                <div>
-                  <h4 className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 uppercase tracking-wider mb-2">
-                    <ShieldCheck className="w-3.5 h-3.5" /> The DeepCrispr.ai Shift
+                <div className="space-y-5">
+                  <div>
+                    <h4 className="flex items-center gap-1.5 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+                      <AlertCircle className="w-3.5 h-3.5" /> Their Gap
+                    </h4>
+                    <p className="text-sm text-gray-600 font-medium leading-relaxed">{comp.theirApproach}</p>
+                  </div>
+
+                  <div>
+                    <h4 className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 uppercase tracking-wider mb-2">
+                      <ShieldCheck className="w-3.5 h-3.5" /> DeepCrispr.ai
+                    </h4>
+                    <p className="text-sm text-gray-900 font-medium leading-relaxed">{comp.ourAdvantage}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-6 pt-5 border-t border-gray-100">
+                <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                    <RefreshCw className="w-3 h-3" /> The Shift
                   </h4>
-                  <p className="text-sm text-gray-900 font-medium leading-relaxed">{comp.ourAdvantage}</p>
+                  <p className="text-sm font-bold text-gray-900 leading-tight">{comp.verdict}</p>
                 </div>
               </div>
             </div>
-
-            <div className="relative z-10 mt-8 pt-6 border-t border-gray-100">
-              <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1.5 flex items-center gap-1"><RefreshCw className="w-3 h-3" /> The Verdict</h4>
-                <p className="text-sm font-bold text-gray-900 leading-tight">{comp.verdict}</p>
-              </div>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

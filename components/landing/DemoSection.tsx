@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle, BookOpen } from 'lucide-react'
+import { CheckCircle2, XCircle, BookOpen, AlertTriangle } from 'lucide-react'
 import CrisprInterceptorDemo from '@/components/compare/glass-box/CrisprInterceptorDemo'
 import { DEMO, VVUQ_BADGES, type VVUQBadge, type BadgeColor } from '@/lib/fda-content'
 
@@ -25,8 +25,8 @@ function Badge({ badge }: { badge: VVUQBadge }) {
                 )}
             </div>
             <div>
-                <p className="text-xs font-bold text-gray-300">{badge.label}</p>
-                <p className="text-[11px] text-gray-500 leading-snug mt-0.5">{badge.desc}</p>
+                <p className="text-sm font-black text-white">{badge.label}</p>
+                <p className="text-xs text-gray-200 font-medium leading-relaxed mt-0.5">{badge.desc}</p>
             </div>
         </div>
     )
@@ -90,24 +90,27 @@ export default function DemoSection() {
                         </div>
 
                         {/* Verdict */}
-                        <div className="bg-rose-950/30 border border-rose-800/40 rounded-xl p-5">
-                            <p className="text-[10px] font-bold text-rose-400 uppercase tracking-widest mb-2">
+                        <div className="bg-rose-950/50 border-2 border-rose-500/50 rounded-xl p-5 shadow-[0_0_20px_rgba(225,29,72,0.15)]">
+                            <p className="text-xs font-bold text-rose-300 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                <AlertTriangle className="w-4 h-4" />
                                 {DEMO.verdict.label}
                             </p>
-                            <p className="text-lg font-black text-rose-400">{DEMO.verdict.value}</p>
-                            <p className="text-xs text-rose-300/60 mt-1">{DEMO.verdict.reason}</p>
+                            <p className="text-2xl font-black text-white underline decoration-rose-500 decoration-4 underline-offset-4 mb-2">{DEMO.verdict.value}</p>
+                            <p className="text-sm font-semibold text-rose-100 leading-relaxed">{DEMO.verdict.reason}</p>
                         </div>
 
                         {/* Citation */}
-                        <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-4">
-                            <p className="text-[10px] text-gray-500 mb-1">
-                                <BookOpen className="w-3 h-3 inline mr-1" />
-                                PAPER EVIDENCE
+                        <div className="bg-gray-900 border-2 border-gray-700 rounded-xl p-5 shadow-xl">
+                            <p className="text-xs font-bold text-gray-300 mb-2 flex items-center gap-2">
+                                <BookOpen className="w-4 h-4 text-violet-400" />
+                                <span className="text-violet-200">PAPER EVIDENCE</span>
                             </p>
-                            <p className="text-[11px] text-gray-400 leading-snug italic">
+                            <p className="text-sm font-bold text-white leading-relaxed italic mb-3">
                                 {DEMO.citation.quote}
                             </p>
-                            <p className="text-[9px] text-gray-600 font-mono mt-2">{DEMO.citation.source}</p>
+                            <p className="text-xs text-violet-300 font-mono bg-violet-900/30 inline-block px-2 py-1 rounded">
+                                {DEMO.citation.source}
+                            </p>
                         </div>
                     </div>
                 </div>

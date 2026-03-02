@@ -17,14 +17,6 @@ export default function Header() {
           <nav className="hidden md:flex md:grow">
             {/* Desktop menu links */}
             <ul className="flex grow flex-wrap items-center justify-center gap-4 text-sm lg:gap-8">
-              <li className="px-3 py-1">
-                <Link
-                  href="/platform"
-                  className="flex items-center font-semibold text-gray-900 transition hover:text-blue-600"
-                >
-                  Platform
-                </Link>
-              </li>
 
               <li className="px-3 py-1">
                 <Link
