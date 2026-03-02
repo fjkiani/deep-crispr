@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { VERTICAL_CONFIG, TOOL_ICONS, URGENCY_STYLES, DOCTORS } from '@/config/healthcare'
 import Link from 'next/link'
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://backend-healthtech.onrender.com'
 
 // ─── Timeline trace: animated step-by-step (not raw JSON) ────────────────────
 function AgentTimeline({ actions }: { actions: any[] }) {
