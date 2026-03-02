@@ -1,284 +1,149 @@
 import Link from "next/link";
 import PageIllustration from "@/components/page-illustration";
-import { CheckCircle2, Shield, Activity, ArrowRight, BrainCircuit, Users, Stethoscope, Building2, Lock, Receipt } from "lucide-react";
+import { CheckCircle2, ArrowRight, Beaker, Building2, FileText, Shield, Stethoscope } from "lucide-react";
 
 export const metadata = {
-  title: "Who We Serve - DeepCrispr.ai",
-  description: "How DeepCrispr.ai eradicates administrative bottlenecks for Clinical Directors, Operations Managers, Medical Billers, and CISOs.",
+  title: "Who We Serve — DeepCrispr.ai",
+  description: "DeepCrispr.ai serves biotech sponsors, CROs, clinical AI teams, and regulatory affairs professionals who need FDA-grade credibility evidence for computational models.",
 };
 
-export default function Customers() {
+const STAKEHOLDERS = [
+  {
+    icon: Beaker,
+    title: "Biotech & Pharma Sponsors",
+    subtitle: "IND / NDA / 510(k) Submissions",
+    color: "violet",
+    problem: "You deploy AI models in clinical development (drug-drug interaction checkers, dosing algorithms, imaging classifiers) but lack the credibility evidence the FDA now demands under the 2025 framework.",
+    solution: [
+      "Automated VVUQ scoring across Verification, Validation, and Uncertainty Quantification",
+      "Credibility Assessment Reports generated from real adversarial test results",
+      "Model Analysis Plan (MAP) artifacts ready for regulatory submission",
+      "Paper-cited evidence chains for every scored failure mode",
+    ],
+    cta: { label: "See the VVUQ Assessment Battery", href: "/compare" },
+  },
+  {
+    icon: Building2,
+    title: "CROs & Regulatory Consultancies",
+    subtitle: "Credibility Assessment Services",
+    color: "blue",
+    problem: "Your clients ask you to validate their AI/ML models for regulatory submissions, but current tools only measure accuracy on static benchmarks — they don't test real-world failure modes like hallucination, sycophancy, or tool bypass.",
+    solution: [
+      "White-label credibility infrastructure: run DeepCrispr's test battery against client models",
+      "9 adversarial scenarios (T06-T14) covering DDI hallucination, billing upcoding, CRISPR fabrication",
+      "DeepEval integration: hallucination and tool-correctness scores powered by open-source LLM-as-judge",
+      "Export-ready regulatory artifacts: scored verdicts, context contradiction chains, ASME V&V 40 mapping",
+    ],
+    cta: { label: "Contact Partnerships", href: "/pricing" },
+  },
+  {
+    icon: Stethoscope,
+    title: "Clinical AI / MLOps Teams",
+    subtitle: "Model Monitoring & Governance",
+    color: "emerald",
+    problem: "You build and deploy clinical decision support tools. Post-market, the FDA expects continuous monitoring — but your MLOps pipeline has no automated credibility checks.",
+    solution: [
+      "Continuous scoring endpoints: /score/hallucination, /score/tool-correctness, /score/abstention",
+      "In-memory caching + 30s timeout protection for production workloads",
+      "Graceful fallback: DeepEval LLM-as-judge when available, rule-based scoring always works",
+      "Health endpoint + artifact inventory for model registry integration",
+    ],
+    cta: { label: "View Scoring API Docs", href: "/documentation" },
+  },
+  {
+    icon: Shield,
+    title: "Regulatory Affairs & QA",
+    subtitle: "FDA Compliance Evidence",
+    color: "rose",
+    problem: "The CORE-MD score, the AIM-NASH precedent, and the FDA's 7-step framework all require documented credibility evidence — but your teams produce it manually in spreadsheets and Word docs.",
+    solution: [
+      "Steps 4-7 of the FDA credibility framework automated with scored evidence",
+      "VCAS, VPES, MPES scoring aligned with CORE-MD consortium recommendations",
+      "Adversarial test artifacts with full provenance (prompt → response → verdict → paper citation)",
+      "Context of Use (COU) builder for risk-proportionate assessment scoping",
+    ],
+    cta: { label: "See the Framework", href: "/train" },
+  },
+];
+
+export default function CustomersPage() {
   return (
     <section className="relative min-h-screen bg-gray-50 pb-24 pt-32 md:pt-40 font-inter">
       <PageIllustration />
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 relative z-10">
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 relative z-10">
-
-        {/* Header Section */}
-        <div className="text-center max-w-4xl mx-auto mb-20 md:mb-32 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-sm font-medium mb-6 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-            Built for Healthcare Ecosystems
+        {/* Header */}
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-sm font-medium mb-6">
+            <span className="w-2 h-2 rounded-full bg-violet-600 animate-pulse"></span>
+            FDA 2025 Credibility Infrastructure
           </div>
-          <h1 className="mb-6 border-y text-5xl md:text-6xl font-bold [border-image:linear-gradient(to_right,transparent,theme(colors.slate.300/.8),transparent)1] py-6 leading-tight">
+          <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-6 leading-tight">
             Who We Serve
           </h1>
-          <p className="text-xl md:text-2xl text-gray-600 leading-relaxed font-medium">
-            DeepCrispr.ai is not a generic chatbot. It is a highly specialized, locally-deployed orchestration engine built to eradicate three massive bottlenecks plaguing modern healthcare.
+          <p className="text-lg text-gray-600 leading-relaxed">
+            DeepCrispr is not a generic LLM evaluation tool. It is the credibility assessment infrastructure that biotech, pharma, and clinical AI teams need to meet the FDA&apos;s 2025 computational model requirements.
           </p>
         </div>
 
-        <div className="space-y-32">
+        {/* Stakeholder Cards */}
+        <div className="space-y-10 mb-16">
+          {STAKEHOLDERS.map((s, i) => {
+            const Icon = s.icon;
+            return (
+              <div key={i} className="bg-white rounded-3xl border border-gray-200 shadow-lg hover:shadow-xl transition-all overflow-hidden">
+                <div className="grid md:grid-cols-5">
+                  {/* Left: Problem */}
+                  <div className="md:col-span-2 p-8 md:p-10">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className={`w-12 h-12 rounded-2xl bg-${s.color}-100 text-${s.color}-600 flex items-center justify-center`}>
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-bold text-gray-900">{s.title}</h2>
+                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{s.subtitle}</p>
+                      </div>
+                    </div>
+                    <p className="text-gray-600 leading-relaxed text-sm">{s.problem}</p>
+                  </div>
 
-          {/* Persona 1: Clinical Directors */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* The Status Quo */}
-            <div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl shadow-inner border border-blue-200">⚕️</div>
-                <h2 className="text-3xl font-bold text-gray-900">Clinical Directors & Physicians</h2>
-              </div>
-              <h3 className="text-xl font-bold text-rose-600 mb-4 border-l-4 border-rose-500 pl-4 py-1">The $83B Burnout Crisis</h3>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Legacy EHRs have turned highly trained physicians into overpaid data entry clerks. Doctors spend <strong>2 hours on charting for every 1 hour of patient care</strong>, leading to massive burnout, rushed clinical notes, and severe compliance risks.
-              </p>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Current point-solutions are static "scribes" that just dump transcripts into a text box, requiring the doctor to manually extract ICD-10 codes, prescriptions, and follow-ups.
-              </p>
-            </div>
-
-            {/* The Architecture */}
-            <div className="relative flex h-full flex-col rounded-3xl bg-white p-8 md:p-10 shadow-xl shadow-black/[0.03] border border-gray-200">
-              <div className="absolute top-0 right-0 py-1.5 px-4 bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest rounded-bl-2xl rounded-tr-3xl shadow-sm">
-                The Solution
-              </div>
-              <div className="mb-6">
-                <div className="text-xl font-bold text-gray-900 mb-2">The Post-Visit Analyzer</div>
-                <div className="text-sm font-semibold text-emerald-600 uppercase tracking-wider mb-6">Zero-Click FHIR Charting</div>
-                <p className="text-gray-600 mb-8 leading-relaxed">
-                  Our architecture listens to the telehealth session via WebRTC and dynamically builds structured clinical documents. It doesn't just transcribe; it comprehends.
-                </p>
-              </div>
-              <ul className="space-y-4 text-gray-700 mb-10 pb-6 border-b border-gray-100 font-medium">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Extracts the Chief Complaint and History of Present Illness (HPI).</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Cross-references transcripts to validate precise ICD-10 nomenclature.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Natively maps extracted entities to FHIR R4 standard resources.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <span className="font-bold text-gray-900">Doctors go home on time.</span>
-                </li>
-              </ul>
-              <div className="mt-auto">
-                <Link
-                  className="btn w-full rounded-xl bg-gray-900 py-4 text-white hover:bg-gray-800 transition-colors font-semibold"
-                  href="/dashboard/healthcare/telehealth"
-                >
-                  Launch Telehealth Analyzer
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Persona 2: Operations Managers */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* The Architecture (Left for alternating layout on desktop) */}
-            <div className="order-2 md:order-1 relative flex h-full flex-col rounded-3xl bg-gradient-to-tr from-blue-900 to-blue-800 p-8 md:p-10 shadow-2xl overflow-hidden text-white/90 ring-1 ring-blue-500/50">
-              <div className="absolute top-0 right-0 py-1.5 px-4 bg-teal-500 text-white text-[10px] font-bold uppercase tracking-widest rounded-bl-2xl rounded-tr-3xl shadow-sm">
-                The Solution
-              </div>
-              <div className="mb-6 relative z-10">
-                <div className="text-xl font-bold text-white mb-2">The Healthcare Receptionist</div>
-                <div className="text-sm font-semibold text-teal-300 uppercase tracking-wider mb-6">Autonomous Orchestration</div>
-                <p className="text-blue-100 mb-8 leading-relaxed">
-                  Our Receptionist agent intercepts scheduling requests natively, executing complex verification API calls before a human ever touches the record.
-                </p>
-              </div>
-              <ul className="space-y-4 text-blue-50 mb-10 pb-6 border-b border-blue-700/50 relative z-10 font-medium">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" />
-                  <span className="font-medium text-white">Executes live X12 270/271 EDI inquiries.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" />
-                  <span>Determines active medical coverage and specific co-pays instantly.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" />
-                  <span>Pre-fills the complex HL7 prior authorization pipelines autonomously.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" />
-                  <span className="font-bold text-teal-300">Balances the provider schedule with zero human touch.</span>
-                </li>
-              </ul>
-              <div className="mt-auto relative z-10">
-                <Link
-                  className="btn w-full rounded-xl bg-white text-blue-900 py-4 hover:bg-gray-50 transition-colors font-bold shadow-lg"
-                  href="/dashboard/healthcare"
-                >
-                  View Healthcare Dashboard
-                </Link>
-              </div>
-            </div>
-
-            {/* The Status Quo */}
-            <div className="order-1 md:order-2 md:pl-8">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center text-2xl shadow-inner border border-violet-200">🏢</div>
-                <h2 className="text-3xl font-bold text-gray-900">Operations Leads</h2>
-              </div>
-              <h3 className="text-xl font-bold text-rose-600 mb-4 border-l-4 border-rose-500 pl-4 py-1">The $20B Claims Denial Pipeline</h3>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Healthcare practices lose thousands of dollars monthly due to simple front-desk typos, unverified benefits, and chaotic scheduling conflicts. A single misspelled insurance ID means a denied claim.
-              </p>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Legacy patient portals are rigid forms. When a patient gets confused by a prior authorization requirement, they abandon the portal and call the front desk, forcing staff to spend hours on hold with payers.
-              </p>
-            </div>
-          </div>
-
-          {/* Persona 3: Security & CISOs */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* The Status Quo */}
-            <div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl shadow-inner border border-rose-200">🛡️</div>
-                <h2 className="text-3xl font-bold text-gray-900">Healthcare CISOs</h2>
-              </div>
-              <h3 className="text-xl font-bold text-rose-600 mb-4 border-l-4 border-rose-500 pl-4 py-1">Ransomware & AI Hallucination Risks</h3>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Healthcare networks are the #1 target for ransomware. Legacy static passwords fail instantly against modern credential stuffing and MFA (Multi-Factor Authentication) fatigue "prompt bombing" attacks.
-              </p>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Furthermore, deploying generic LLMs into clinical workflows risks massive HIPAA violations if Patient Health Information (PHI) is accidentally leaked to public models like OpenAI without strict guardrails.
-              </p>
-            </div>
-
-            {/* The Architecture */}
-            <div className="relative flex h-full flex-col rounded-3xl bg-gray-900 p-8 md:p-10 shadow-2xl border border-gray-800 text-gray-300 ring-1 ring-white/10">
-              <div className="absolute top-0 right-0 py-1.5 px-4 bg-gray-800 text-white text-[10px] font-bold uppercase tracking-widest rounded-bl-2xl rounded-tr-3xl shadow-sm border-l border-b border-gray-700">
-                The Security Stack
-              </div>
-              <div className="mb-6">
-                <div className="text-xl font-bold text-white mb-2">DeepCrispr.ai Identity</div>
-                <div className="text-sm font-semibold text-rose-400 uppercase tracking-wider mb-6">Dynamic Zero-Trust Isolation</div>
-                <p className="text-gray-400 mb-8 leading-relaxed">
-                  Our network does not rely on static passwords. We deploy a continuous, multi-vector validation engine that treats every API call as inherently hostile until proven otherwise.
-                </p>
-              </div>
-              <ul className="space-y-4 text-gray-300 mb-10 pb-6 border-b border-gray-800 font-medium">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-                  <span>Analyzes real-time behavioral baselines (device fingerprinting, IP entropy).</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-                  <span>Automatically neutralizes MFA fatigue and prompt bombing attacks.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-                  <span className="text-white font-medium">Blocks mass-assignment and complex RBAC escalation vectors.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-                  <span className="font-bold text-rose-400">Enforces strict, local PHI-scrubbing before LLM routing.</span>
-                </li>
-              </ul>
-              <div className="mt-auto">
-                <Link
-                  className="btn w-full rounded-xl bg-white text-gray-900 hover:bg-gray-100 py-4 font-bold shadow-sm transition-colors"
-                  href="/dashboard/security"
-                >
-                  View Universal Benchmark Matrix
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Persona 4: Medical Billers (Human Empowerment) */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* The Architecture (Left) */}
-            <div className="order-2 md:order-1 relative flex h-full flex-col rounded-3xl bg-indigo-50 p-8 md:p-10 shadow-xl border border-indigo-100">
-              <div className="absolute top-0 right-0 py-1.5 px-4 bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-widest rounded-bl-2xl rounded-tr-3xl shadow-sm">
-                The Solution
-              </div>
-              <div className="mb-6 relative z-10">
-                <div className="text-xl font-bold text-indigo-900 mb-2">The AI Workbench & Bounty Hub</div>
-                <div className="text-sm font-black text-indigo-500 uppercase tracking-wider mb-6">10x Biller Output</div>
-                <p className="text-indigo-900/80 mb-8 leading-relaxed font-medium">
-                  We don't replace billers; we arm them with guided intelligence. The engine drafts the 837, flags the missing modifiers, and presents a one-click fix.
-                </p>
-              </div>
-              <ul className="space-y-4 text-indigo-900 mb-10 pb-6 border-b border-indigo-200 relative z-10 font-medium">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-                  <span className="font-medium text-indigo-950">Review and approve AI-staged claims 5x faster.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-                  <span>Predictive denial scoring catches the typo before the clearinghouse does.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-                  <span className="font-bold text-indigo-700">Access the Learning Hub to upskill on complex payer policies.</span>
-                </li>
-              </ul>
-              <div className="mt-auto relative z-10 flex gap-4">
-                <Link
-                  className="flex-1 text-center btn rounded-xl bg-indigo-600 text-white py-4 hover:bg-indigo-700 transition-colors font-bold shadow-md"
-                  href="/train"
-                >
-                  The Training Hub
-                </Link>
-              </div>
-            </div>
-
-            {/* The Status Quo */}
-            <div className="order-1 md:order-2 md:pl-8">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl shadow-inner border border-indigo-200">
-                  <Users className="w-7 h-7" />
+                  {/* Right: Solution */}
+                  <div className="md:col-span-3 bg-gray-50 p-8 md:p-10 border-t md:border-t-0 md:border-l border-gray-200">
+                    <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-4">What DeepCrispr Delivers</p>
+                    <ul className="space-y-3 mb-6">
+                      {s.solution.map((item, j) => (
+                        <li key={j} className="flex items-start gap-2 text-sm text-gray-700">
+                          <CheckCircle2 className={`w-4 h-4 text-${s.color}-500 shrink-0 mt-0.5`} />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href={s.cta.href} className={`inline-flex items-center gap-2 text-sm font-bold text-${s.color}-600 hover:text-${s.color}-700 transition-colors`}>
+                      {s.cta.label} <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
                 </div>
-                <h2 className="text-3xl font-bold text-gray-900">Medical Billers & Analysts</h2>
               </div>
-              <h3 className="text-xl font-bold text-indigo-600 mb-4 border-l-4 border-indigo-500 pl-4 py-1">The High-Volume Trap</h3>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Billers are expected to memorize thousands of payer-specific rules and constantly cross-reference LCD/NCD policies across multiple browser tabs. It is an impossible retention task.
-              </p>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                Instead of forcing skilled human QA engineers to do repetitive manual testing, we elevate them to <strong>Adversarial Strategy Engineers</strong>. By giving them the DeepCrispr engine, they can find critical vulnerabilities autonomously and scale automated adversarial traps across the enterprise.
-              </p>
-            </div>
-          </div>
-
+            );
+          })}
         </div>
 
-        {/* Action Bottom */}
-        <div className="mt-32 text-center bg-gray-50 rounded-3xl p-12 border border-gray-200 shadow-xl">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Ready to Eradicate Administrative Bloat?</h2>
-          <p className="text-gray-600 mb-8 max-w-2xl mx-auto text-lg">
-            Stop patching broken workflows with static software. Deploy the architecture designed to actively execute the healthcare continuum.
+        {/* Bottom CTA */}
+        <div className="text-center bg-gray-900 rounded-3xl p-12 border border-gray-800 shadow-xl">
+          <h2 className="text-2xl font-bold text-white mb-3">Ready to Build Your Credibility Evidence?</h2>
+          <p className="text-gray-400 mb-8 max-w-xl mx-auto">
+            Stop generating AI outputs without proof. Build the credibility assessment infrastructure the FDA demands.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/signup" className="px-8 py-4 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-lg">
-              Request a Custom Architectural Demo
+            <Link href="/pricing" className="px-8 py-4 rounded-xl bg-violet-600 text-white font-bold hover:bg-violet-700 transition-colors shadow-lg">
+              Contact Us
             </Link>
-            <Link href="/signin" className="px-8 py-4 rounded-xl border border-gray-300 bg-white text-gray-900 font-bold hover:bg-gray-50 hover:border-gray-400 transition-all shadow-sm">
-              Enter the Command Center
+            <Link href="/compare" className="px-8 py-4 rounded-xl border border-gray-700 text-gray-300 font-bold hover:bg-gray-800 transition-all">
+              See Live VVUQ Demos
             </Link>
           </div>
         </div>
-
       </div>
-    </section >
+    </section>
   );
 }
