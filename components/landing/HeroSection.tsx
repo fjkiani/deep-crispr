@@ -71,6 +71,12 @@ export default function HeroSection() {
                         <StatCard key={stat.value} stat={stat} />
                     ))}
                 </div>
+
+                <p className="text-center mt-8 text-lg text-gray-500 font-medium">
+                    <span className="underline decoration-violet-400 decoration-2 underline-offset-4 text-gray-900 font-bold">
+                        We automate FDA Steps 4-7 so you ship, not stall.
+                    </span>
+                </p>
             </div>
         </section>
     )

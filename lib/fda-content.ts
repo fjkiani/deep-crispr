@@ -103,6 +103,7 @@ export interface FDAStep {
     step: string
     title: string
     description: string
+    shortDescription: string
     iconName: 'ClipboardCheck' | 'Activity' | 'FileCheck' | 'ShieldCheck'
     color: StepColor
 }
@@ -112,6 +113,7 @@ export const FDA_STEPS: FDAStep[] = [
         step: 'Step 4',
         title: 'Generate Plan',
         description: 'Auto-generates a VVUQ test battery from your Context of Use + risk tier. Maps Verification, Validation, and Uncertainty Quantification tests.',
+        shortDescription: 'Auto-generate the test battery from your COU + risk tier.',
         iconName: 'ClipboardCheck',
         color: 'violet',
     },
@@ -119,6 +121,7 @@ export const FDA_STEPS: FDAStep[] = [
         step: 'Step 5',
         title: 'Execute Tests',
         description: 'Adversarial hallucination probes, sycophancy traps, data fabrication tests. Real-time SSE interception catches failures token-by-token.',
+        shortDescription: 'Run adversarial probes — catch hallucination and sycophancy live.',
         iconName: 'Activity',
         color: 'sky',
     },
@@ -126,6 +129,7 @@ export const FDA_STEPS: FDAStep[] = [
         step: 'Step 6',
         title: 'Credibility Report',
         description: 'AIM-MASH-style evidence with full ALCOA+ audit trail: statistical concordance, reproducibility metrics, deviation logs.',
+        shortDescription: 'Generate audit-ready evidence with full ALCOA+ trail.',
         iconName: 'FileCheck',
         color: 'emerald',
     },
@@ -133,6 +137,7 @@ export const FDA_STEPS: FDAStep[] = [
         step: 'Step 7',
         title: 'Adequacy Verdict',
         description: 'ADEQUATE / CONDITIONALLY ADEQUATE / INADEQUATE — with evidence chain exportable for regulatory submission.',
+        shortDescription: 'Produce the go/no-go verdict with exportable evidence.',
         iconName: 'ShieldCheck',
         color: 'amber',
     },
@@ -150,19 +155,19 @@ export interface RegulatoryMoat {
 export const REGULATORY_MOATS: RegulatoryMoat[] = [
     {
         title: 'The Vendor Gap',
-        description: "Sponsors must prove credibility but can't access vendor training data. We certify without exposing IP.",
+        description: 'Sponsors must prove credibility without accessing vendor training data.',
         source: 'Clario — FDA-2024-D-4689 Public Comment',
         color: 'rose',
     },
     {
         title: 'The Foundation Model Gap',
-        description: "FDA framework assumes purpose-built models. LLMs aren't trained for a COU. Our intercept fills this.",
+        description: "FDA assumes purpose-built models. LLMs aren't designed for a COU.",
         source: 'PhRMA — FDA-2024-D-4689 Public Comment',
         color: 'amber',
     },
     {
         title: 'The Lifecycle Gap',
-        description: 'No clarity on monitoring adaptive AI models. Our TPLA monitor detects drift and triggers re-certification.',
+        description: 'No guidance on monitoring adaptive AI after deployment.',
         source: 'PMC & PhRMA — FDA-2024-D-4689 Public Comment',
         color: 'violet',
     },
@@ -172,9 +177,114 @@ export const MOAT_SECTION = {
     headline: 'The EU Has',
     headlineHighlight: 'Zero',
     headlineTail: 'Framework for LLM Credibility.',
-    lead: 'CORE-MD explicitly excludes foundation models. PhRMA flagged this to the FDA. 90% of EU clinical experts agree human-in-the-loop is not sufficient.',
+    lead: 'CORE-MD excludes foundation models. 90% of EU clinical experts agree human-in-the-loop alone is not sufficient.',
     leadHighlight: 'Nobody is building the credibility engine. Except us.',
 }
+
+/* ─── Full 7-Step Framework (for /framework page) ─────────────────── */
+
+export type FrameworkStepPhase = 'input' | 'automated'
+
+export interface FullFrameworkStep {
+    step: number
+    title: string
+    fdaQuestion: string
+    takeaway: string
+    deliverables: string[]
+    status: string
+    phase: FrameworkStepPhase
+}
+
+export const ALL_7_STEPS: FullFrameworkStep[] = [
+    {
+        step: 1,
+        title: 'Define Question of Interest',
+        fdaQuestion: 'What specific clinical question must the AI answer?',
+        takeaway: 'Everything downstream depends on a precisely scoped question.',
+        deliverables: [
+            'Structured QoI template with clinical endpoints',
+            'Maps to ICD-10 / CPT scope boundaries',
+        ],
+        status: 'You Define',
+        phase: 'input',
+    },
+    {
+        step: 2,
+        title: 'Define Context of Use',
+        fdaQuestion: 'In what clinical workflow will this AI be deployed?',
+        takeaway: 'The COU determines every downstream test requirement.',
+        deliverables: [
+            'COU specification document (clinical setting, user, decision)',
+            'Risk tier classification (Low / Medium / High)',
+        ],
+        status: 'You Define',
+        phase: 'input',
+    },
+    {
+        step: 3,
+        title: 'Assess Model Risk',
+        fdaQuestion: 'What is the consequence of an incorrect AI prediction?',
+        takeaway: 'Higher risk = more credibility evidence required.',
+        deliverables: [
+            'Risk matrix mapping COU to patient safety impact',
+            'Required evidence tier for Steps 4-7',
+        ],
+        status: 'You Define',
+        phase: 'input',
+    },
+    {
+        step: 4,
+        title: 'Generate Model Analysis Plan',
+        fdaQuestion: 'What tests will prove this AI is credible for its COU?',
+        takeaway: 'DeepCrispr auto-generates the VVUQ test battery from your COU + risk tier.',
+        deliverables: [
+            'Auto-generated MAP with Verification, Validation, and UQ tests',
+            'Test battery scoped to your specific COU and risk level',
+        ],
+        status: 'Automated',
+        phase: 'automated',
+    },
+    {
+        step: 5,
+        title: 'Execute Credibility Activities',
+        fdaQuestion: 'Does the AI actually pass the tests under adversarial conditions?',
+        takeaway: 'DeepCrispr runs adversarial probes and catches failures in real-time.',
+        deliverables: [
+            'Hallucination scoring via LLM-as-judge (Cohere Command-R+)',
+            'Tool correctness verification (MCP call tracing)',
+            'Sycophancy/abstention detection under pressure scenarios',
+            'Real-time SSE stream interception',
+        ],
+        status: 'Live Demo',
+        phase: 'automated',
+    },
+    {
+        step: 6,
+        title: 'Assess Credibility Evidence',
+        fdaQuestion: 'Is the evidence sufficient and audit-ready?',
+        takeaway: 'DeepCrispr generates the regulatory report with full ALCOA+ audit trail.',
+        deliverables: [
+            'AIM-MASH-style evidence report',
+            'ALCOA+ compliant audit trail (attributable, legible, contemporaneous)',
+            'Statistical concordance and reproducibility metrics',
+        ],
+        status: 'Generated',
+        phase: 'automated',
+    },
+    {
+        step: 7,
+        title: 'Adequacy Decision',
+        fdaQuestion: 'Is this AI adequate for its intended Context of Use?',
+        takeaway: 'DeepCrispr produces the final go/no-go verdict with exportable evidence chain.',
+        deliverables: [
+            'ADEQUATE / CONDITIONALLY ADEQUATE / INADEQUATE verdict',
+            'Evidence chain exportable for 510(k), PMA, or De Novo submission',
+            'Deviation logs with root cause analysis',
+        ],
+        status: 'Generated',
+        phase: 'automated',
+    },
+]
 
 /* ─── Compare Page — 3 Demo Tracks ────────────────────────────────── */
 
